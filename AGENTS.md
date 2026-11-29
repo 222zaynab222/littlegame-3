@@ -4,9 +4,9 @@ Ce dépôt contient des applications **p5.js** basées sur les **Steering Behavi
 
 ## Contexte obligatoire
 Avant d'écrire ou de modifier du code, lire :
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — Règles d'architecture et catalogue des steering behaviors
-- [P5JS_BEST_PRACTICES.md](./P5JS_BEST_PRACTICES.md) — Optimisation et conventions p5.js
-- [HANDOFF.md](./HANDOFF.md) — État courant et historique de passation
+- [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Règles d'architecture et catalogue des steering behaviors
+- [P5JS_BEST_PRACTICES.md](./docs/P5JS_BEST_PRACTICES.md) — Optimisation et conventions p5.js
+- [HANDOFF.md](./docs/HANDOFF.md) — État courant et historique de passation
 
 ## Règles non négociables
 1. **1 classe maximum par fichier** (sauf classe interne).
@@ -17,4 +17,4 @@ Avant d'écrire ou de modifier du code, lire :
 
 ## Mise à jour automatique obligatoire
 - Mettre à jour [README.md](./README.md) après chaque ajout ou modification significative de sketch ou de classe (et/ou lancer `./scripts/update-readme.sh`).
-- Mettre à jour [HANDOFF.md](./HANDOFF.md) avant de terminer la session.
+- Mettre à jour [HANDOFF.md](./docs/HANDOFF.md) avant de terminer la session.

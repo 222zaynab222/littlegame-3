@@ -53,10 +53,51 @@ Use **9 or 9b** when the central attraction is watching cars learn. Keep sensors
 
 Before coding, read [ARCHITECTURE.md](./ARCHITECTURE.md), [P5JS_BEST_PRACTICES.md](./P5JS_BEST_PRACTICES.md), and [HANDOFF.md](./HANDOFF.md). Keep one class per file, make animated gameplay objects extend `Vehicle`, return bounded steering forces from behavior methods, and move them through `applyBehaviors()` → `applyForce()` → `update()`. Keep `show()` state inside `push()` / `pop()` and cache DOM controls outside `draw()`.
 
-When a sketch or class changes significantly, update [README.md](./README.md) and add a note to [HANDOFF.md](./HANDOFF.md).
+When a sketch or class changes significantly, update [README.md](../README.md) and add a note to [HANDOFF.md](./HANDOFF.md).
 
 ## 2026-11-26 — Première boucle Haunted Mansion GP
 
-Le fichier `packages/Haunted Mansion GP – Front Yard.html` contient maintenant une vertical slice jouable : le personnage se déplace devant la mansion, entre par la porte, ouvre un grimoire, choisit Race Cars, un avatar, une voiture et un circuit, puis lance une course contre trois rivaux. Les cinq images de circuits et les quatre images de voitures sont chargées depuis `packages/`. Les deux autres entrées du grimoire sont des emplacements réservés aux chambres 2 et 3.
+Le fichier `index.html` contient maintenant une vertical slice jouable : le personnage se déplace devant la mansion, entre par la porte, ouvre un grimoire, choisit Race Cars, un avatar, une voiture et un circuit, puis lance une course contre trois rivaux. Les cinq images de circuits et les quatre images de voitures sont chargées depuis `packages/`. Le fichier HTML de `packages/` reste réservé à la communication. Les deux autres entrées du grimoire sont des emplacements réservés aux chambres 2 et 3.
 
 Les prochaines étapes recommandées sont de remplacer les avatars temporaires par les créatures finales, convertir le grimoire TIFF en PNG pour un chargement navigateur fiable, puis affiner la physique de course, les collisions avec le tracé et le déverrouillage des niveaux.
+
+La scène extérieure a été agrandie en plein écran dans `index.html` et enrichie d’animations d’ambiance : halo et pulsation de la lune, halo très discret sur les fenêtres déjà éclairées de l’image, vitre de la porte volontairement assombrie, chauves-souris en mouvement, fumée qui monte des deux cheminées et branches d’arbres animées au premier plan.
+
+Le canvas conserve maintenant son ratio 16:9 avec des bords latéraux sombres quand l’écran est plus large, afin d’éviter de déformer la mansion.
+
+La nouvelle spritesheet `packages/main_character_me.jpeg` contient déjà les vêtements et la coupe voulus. Elle est découpée au chargement pour utiliser Standing, Walking (Left), Walking (Right) et Back View ; son fond beige est rendu transparent et la vue choisie suit la direction du personnage.
+
+Le code a été séparé en modules JavaScript : `src/main.js` (orchestration), `src/mansion.js` (extérieur), `src/character.js` (avatar), `src/race.js` (course), `src/ui.js` (interface) et `src/assets.js` (assets). Les poses du personnage sont maintenant des fichiers PNG indépendants : front, left, right et back (`character_front.png`, `character_left.png`, `character_right.png`, `character_back.png`). `index.html` est désormais uniquement la base HTML/CSS et le point d’entrée du module principal.
+
+Le nouveau contenu de `packages/hallway.html` a été adapté dans `src/hallway.js`. Le parcours est maintenant extérieur → couloir intérieur → pupitre/grimoire ; Échap permet de revenir au couloir puis à l’extérieur.
+
+## 2026-11-29 — Couloir fidèle au package + perspective du personnage
+
+- `src/hallway.js` reprend maintenant fidèlement `packages/hallway/hallway.js` : décor généré avec la même graine (`src/hallwayRoom.js`, copie du code de dessin), lumières colorées, flammes, événements effrayants, yeux rouges, son Web Audio (`src/audio.js`, M pour couper) et le grimoire HTML violet (`src/grimoireBook.js`, liste dans `src/games.js`). L'ancien grimoire dessiné sur le canvas n'est plus utilisé.
+- Mise à l'échelle entière du canvas (`fit()` dans `src/main.js`) comme dans le package, pour des pixels nets.
+- Perspective : dehors, le personnage rapetisse en montant vers la porte (36 px sur la marche, 112 px au premier plan, `outsideHeight()` dans `src/mansion.js`) et doit passer par les marches. Dans le couloir, Z/S ou ↑/↓ font avancer/reculer sur le plancher, avec la même logique (`hallwayHeight()`).
+- Les sprites 176×391 sont rognés puis réduits proprement et mis en cache (`src/spriteCache.js`). La pose `character_waving.png` est utilisée.
+- Les transitions se font à l'appui d'une touche (plus de va-et-vient en maintenant E).
+- Intro au démarrage (`INTRO` dans `src/mansion.js`) : trois bulles de dialogue tapées lettre par lettre à côté de Zay — « Hi! » (elle fait coucou), « Welcome to the haunted house! », « I'm Zay... have a haunted time. Boo! ». Seul le clic gauche passe à la bulle suivante (pas de minuterie, pas de clavier). Le personnage ne bouge pas pendant l’intro.
+- Plus de coucou automatique : Zay ne fait coucou que lorsqu'une scène le demande (la bulle « Hi! »).
+- Couloir : près du pupitre (±40 px), elle est ramenée sur la ligne du pupitre (`FLOOR_Y`) et ne peut pas avancer/reculer, donc elle a toujours la même taille devant le grimoire.
+
+## 2026-11-29 — Rangement des fichiers
+
+- Plus de code dans `packages/` (dossier supprimé). Images → `assets/` (character, outside, cars, tracks, grimoire). Prototypes d'origine → `reference/`. Docs → `docs/` (`AGENTS.md` reste à la racine).
+- Code rangé par fonction dans `src/` : `core/`, `character/`, `scenes/` (outside, hallway, hallwayRoom, race), `grimoire/`, `ui/` (draw, menus). `MansionScene` s'appelle maintenant `OutsideScene` (`src/scenes/outside.js`).
+- Styles découpés dans `styles/` (base, theme, hallway, grimoire). `index.html` ne contient plus que le canvas et les liens ; le HTML du grimoire et des overlays est créé par `src/grimoire/grimoireBook.js` et `src/core/overlays.js`.
+- L'ancien grimoire dessiné sur canvas (`drawGrimoire`) a été supprimé.
+
+## 2026-11-29 — Race Cars : voitures autonomes
+
+- `src/engine/vehicle.js` (classe `Vehicle`, comportements purs seek/flee/arrive) et `src/engine/neuralNetwork.js` (MLP tanh, mutation, croisement) servent à tous les mini-jeux.
+- `src/games/race/trackMap.js` lit chaque image de piste : asphalte / vibreurs / sable par couleur, ligne d'arrivée trouvée par les pixels du damier (axe principal), puis champ de progression calculé en parcourant l'asphalte depuis la ligne (Dijkstra pondéré pour rester au centre). Ce champ donne les tours, les positions, la fitness, et un flow field (direction de la piste).
+- `Car extends Vehicle` : physique vue de dessus, 7 capteurs (rayons), 3 pilotes possibles (clavier, cerveau, autopilot flow field). Les voitures perdues sont replacées au centre de la piste (`centreNear`).
+- Cerveau : entrées = 7 rayons + vitesse + écart avec la direction de la piste ; sorties = volant, accélérateur. Entraîné hors navigateur (même code, JavaScriptCore) sur les 5 pistes à la fois → `assets/brains/driver.json`. Le Garage (T sur l'écran des circuits) refait l'apprentissage en direct ; S enregistre le pilote dans le navigateur (prioritaire sur le fichier), X revient au pilote d'origine.
+- Les images `assets/cars/*.png` sont des vues de côté sur papier quadrillé (et `car_4.png` est une capture d'un modèle de perles d'une autre personne) : la course utilise des voitures dessinées en code aux mêmes couleurs.
+- À faire : rivaux plus ou moins agressifs selon l'avatar choisi, sons de moteur, mini-carte.
+
+- Nettoyage : suppression de `reference/front-yard-note.html` et `reference/hallway-single-file.html` (anciennes copies). Ajout de `serve.py` (serveur local sans cache : les anciens fichiers JS restaient en cache dans le navigateur).
+- L'écran « CHOISIS TON AVATAR » (IMP / SPECTRE / GOLEM / SORCIÈRE, reste du tout premier prototype) est supprimé : grimoire → voiture → circuit → course. Échap sur le choix de voiture rouvre le grimoire.
+- Le jeu fonctionne aussi ouvert en `file://` (aperçu VS Code) : les navigateurs y bloquent la lecture des pixels et `fetch`. Donc les pistes sont précalculées dans `src/games/race/trackData.js` (`TrackMap.fromData`, même résultat au pixel près que `TrackMap.fromPixels`), le cerveau est dans `src/games/race/driverBrain.js` (150 générations), et les zones visibles des sprites de Zay sont notées dans `src/core/assets.js` (`CROP`). `assets/brains/` n'existe plus.

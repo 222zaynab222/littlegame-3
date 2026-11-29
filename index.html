@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Haunted Mansion GP — entry point. Loads the styles and starts the game (src/main.js).
+     Run through a local server: python3 -m http.server, then open http://localhost:8000 -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haunted Mansion GP</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/hallway.css">
+  <link rel="stylesheet" href="styles/grimoire.css">
+</head>
+<body>
+  <main>
+    <canvas id="game" tabindex="0" aria-label="Haunted Mansion GP"></canvas>
+    <div class="pad" aria-label="Contrôles tactiles">
+      <button data-key="arrowleft">◀</button><button data-key="arrowup">▲</button>
+      <button data-key="arrowdown">▼</button><button data-key="arrowright">▶</button>
+      <button data-key="enter">ENTER</button>
+    </div>
+    <p class="help">Flèches / WASD pour marcher · E pour interagir · Échap pour revenir · M son</p>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

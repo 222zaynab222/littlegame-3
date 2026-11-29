@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hallway — Grimoire</title>
+<link rel="stylesheet" href="hallway.css" />
+</head>
+<body>
+<div id="stage"><canvas id="game" width="640" height="360"></canvas></div>
+<div id="prompt"></div>
+<div id="controls">A / D — walk &nbsp; E — interact &nbsp; M — sound</div>
+<div id="toast"></div>
+<div id="fade">The door slams shut behind you…<br><span style="font-size:10px;opacity:.6">something waits on the lectern</span></div>
+
+<div id="bookLayer" hidden>
+  <div class="cover" id="cover">
+    <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+    <div class="sigil"><canvas id="sigil" width="22" height="22"></canvas></div>
+    <h1>GRIMOIRE</h1>
+    <small>of games most foul</small>
+  </div>
+
+  <div class="spread" id="spread" hidden>
+    <i class="stud s1"></i><i class="stud s2"></i><i class="stud s3"></i><i class="stud s4"></i>
+    <section class="page left" id="leftPage">
+      <div class="head">~ Index ~</div>
+      <ul class="list" id="gameList"></ul>
+      <div class="foot">
+        <button id="prevBtn">◀ prev</button><span id="pageNum">I</span><button id="nextBtn">next ▶</button>
+      </div>
+    </section>
+    <div class="spine"></div>
+    <section class="page right" id="rightPage">
+      <i class="ribbon"></i>
+      <div class="plate" id="dTitle"></div>
+      <div class="detail-top">
+        <div class="art" id="dArt"></div>
+        <p class="desc" id="dDesc"></p>
+      </div>
+      <div class="stats" id="dStats"></div>
+      <button class="play" id="playBtn">▶ Enter the game</button>
+    </section>
+  </div>
+  <div class="hint" id="hint">E — open the book</div>
+</div>
+
+<script src="hallway.js"></script>
+</body>
+</html>

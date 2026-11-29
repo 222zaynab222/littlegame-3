@@ -1,0 +1,11 @@
+/* Colours, notched corners and pixel font shared by the hallway overlays and the grimoire */
+:root{
+    --plum:#3a1640; --plum-dark:#240d29; --plum-light:#5a2266;
+    --gold:#c9a24a; --gold-dark:#8a6a2a;
+    --paper:#e9d9b0; --paper-dark:#cdb98a; --ink:#2a1430; --blood:#9b1c2c;
+    --notch: polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px));
+    --notch-sm: polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+    /* Drop a pixel font in your project and put its name first here */
+    --font: "Press Start 2P","Pixelify Sans","Silkscreen","Courier New",monospace;
+  }
+  #prompt,#toast,#fade,#bookLayer{font-family:var(--font)}
