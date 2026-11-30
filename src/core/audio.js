@@ -25,10 +25,25 @@ export const audio = (() => {
   }
   return {
     start,
+    isOn(){ return on; },
     toggle(){ on = !on; if (master) master.gain.value = on ? .5 : 0; toast(on ? "Sound on" : "Sound off"); },
     flip(){ noise(.18, 2200, .5); },
     tick(){ tone(660, .06, .05, "square"); },
     thud(){ tone(90, .35, .4, "sine", .5); noise(.2, 300, .3, "lowpass"); },
     creak(){ tone(180, 1.1, .06, "sawtooth", .6); },
+    // house sounds (rooms + jumpscares)
+    scream(){ noise(.9, 1800, .9); tone(740, .8, .25, "sawtooth", .45); tone(1110, .7, .18, "square", .5); },
+    softBoo(){ tone(420, .45, .12, "sine", .6); noise(.3, 700, .15); },
+    heartbeat(){ tone(60, .18, .5, "sine", .7); setTimeout(() => tone(55, .2, .4, "sine", .7), 220); },
+    step(){ noise(.12, 160, .35, "lowpass"); },
+    slam(){ tone(70, .4, .5, "square", .4); noise(.35, 400, .6, "lowpass"); },
+    bubble(){ tone(200 + Math.random()*160, .08, .04, "sine", 1.8); },
+    shatter(){ noise(.5, 3200, .5, "highpass"); tone(1500, .2, .05, "triangle", .4); },
+    // mini-game sounds
+    chime(){ tone(880, .25, .08, "triangle", 1.5); },
+    hurt(){ tone(220, .25, .12, "square", .5); },
+    whoosh(){ noise(.3, 900, .25); },
+    win(){ [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .3, .08, "triangle"), i * 120)); },
+    lose(){ [392, 330, 262, 196].forEach((f, i) => setTimeout(() => tone(f, .4, .08, "sawtooth"), i * 160)); },
   };
 })();

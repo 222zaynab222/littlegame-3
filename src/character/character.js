@@ -42,9 +42,9 @@ export class Character{
 
   // height = on-screen height (px) of the standing front pose at the current depth
   draw(ctx, height, {filter = 'none', shadow = .35} = {}){
-    const ref = trimSprite(this.sprites.front);
+    const pose = this.sprite(), ref = trimSprite(this.sprites.normalize ? pose : this.sprites.front);
     if (!ref) return;
-    const img = scaledSprite(this.sprite(), height / ref.height);
+    const img = scaledSprite(pose, height / ref.height);
     if (!img) return;
     const unit = Math.max(1, Math.round(height / 105));
     const bob = this.moving ? (Math.floor(this.walkT * 7) % 2) * unit : 0;

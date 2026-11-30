@@ -101,3 +101,70 @@ Le nouveau contenu de `packages/hallway.html` a été adapté dans `src/hallway.
 - Nettoyage : suppression de `reference/front-yard-note.html` et `reference/hallway-single-file.html` (anciennes copies). Ajout de `serve.py` (serveur local sans cache : les anciens fichiers JS restaient en cache dans le navigateur).
 - L'écran « CHOISIS TON AVATAR » (IMP / SPECTRE / GOLEM / SORCIÈRE, reste du tout premier prototype) est supprimé : grimoire → voiture → circuit → course. Échap sur le choix de voiture rouvre le grimoire.
 - Le jeu fonctionne aussi ouvert en `file://` (aperçu VS Code) : les navigateurs y bloquent la lecture des pixels et `fetch`. Donc les pistes sont précalculées dans `src/games/race/trackData.js` (`TrackMap.fromData`, même résultat au pixel près que `TrackMap.fromPixels`), le cerveau est dans `src/games/race/driverBrain.js` (150 générations), et les zones visibles des sprites de Zay sont notées dans `src/core/assets.js` (`CROP`). `assets/brains/` n'existe plus.
+
+## 2026-11-29 — Les 5 mini-jeux du grimoire
+
+Tous jouables depuis le grimoire (`src/grimoire/games.js`, `id` → instance dans `src/main.js`, écran `game`). Chaque entité est une sous-classe de `Vehicle` dans son propre fichier, avec des comportements purs combinés dans `applyBehaviors()`.
+
+- **Moteur partagé** (`src/engine/`) :
+  - `vehicle.js` : tout le catalogue de Reynolds utilisé (seek, flee, arrive, pursue, evade, wander, boundaries, avoid, separate, align, cohere) + `drawDebug()`. `velocityMag()` est une méthode, pas un getter, car `Car` a son propre `speed`.
+  - `miniGame.js` : base commune, à pas fixe 1/60 (5 pas max par image). États intro → play ⇄ pause (P) → won / lost (Entrée = retour au grimoire, R = rejouer). G active/désactive `Vehicle.debug` (vecteurs, rayons, grille, FPS).
+  - `spatialGrid.js` : grille uniforme pour les voisins (pas de O(n²)).
+  - `player.js` : `Player`, contrôlé au clavier (flèches, WASD, ZQSD).
+  - `floatingText.js` : score animé.
+  - `sprites.js` / `darkness.js` : lueurs et obscurité pré-rendues hors écran.
+  - `src/character/miniZay.js` : Zay en petit dans les jeux.
+- **Bat Belfry** (`games/belfry/`) : 140 chauves-souris en boids sur la grille spatiale.
+  - Elles fuient la lanterne, mais plongent sur Zay près de leur clé, et la poursuivent une fois la clé volée.
+  - Espace : éclat de lanterne. Le but : 5 clés avant minuit (60 s).
+- **Lantern Maze** (`games/maze/`) : un labyrinthe différent à chaque partie (backtracker + boucles), dessiné une seule fois.
+  - Les fantômes suivent des flow fields BFS : patrouille vers une case au hasard, chasse si la lumière les touche (et s'ils sont en vue).
+  - L'huile baisse à chaque pas ; il y a des fioles et 3 vies.
+- **Will-o'-Wisp Jar** (`games/wisps/`) : feux follets en Wander + Evasion + Separation, avec des traînées en ring buffer.
+  - Les feux follets attrapés suivent le bocal (Arrival). Espace : élan.
+  - Le but : 20 points en 60 s.
+- **The Hungry Attic** (`games/attic/`) : serpent fantôme dont les anneaux suivent la tête (chaîne d'Arrival / Leader Following).
+  - La Chose réclame un ingrédient ; 3 erreurs et c'est perdu.
+  - Les cafards poursuivent la queue (la grignotent) et fuient la tête. Le but : 10 repas.
+- **Graveyard Shepherd** (`games/graveyard/`) : les âmes suivent Zay (Leader Following + Separation) et évitent les tombes (Obstacle Avoidance ; `Tombstone` est un Vehicle immobile).
+  - La Faucheuse poursuit l'âme la plus isolée et fuit la lanterne.
+  - Le but : 12 âmes sur 18 dans la crypte en 2 min.
+- **Tests** : faits hors navigateur (JavaScriptCore, canvas simulé) avec des bots. Les cinq jeux se terminent sans erreur, et les règles de victoire et de défaite se déclenchent. Il n'y a pas encore eu de test dans un vrai navigateur.
+- **À faire** : ajuster la difficulté après des parties réelles (constantes en haut de chaque fichier de jeu), sauvegarder les records, et ajouter une musique par jeu.
+
+## 2026-11-30 — Personnages au choix + grimoire en 3 chapitres
+
+- Les poses sont maintenant dans `assets/character/png/` (et les originaux dans `jpeg/`). Les chemins de `src/core/assets.js` ont été mis à jour.
+- `src/character/characterTypes.js` (`CHARACTERS`) liste Zay, la Vampire et la Sorcière, avec la zone visible mesurée de chaque pose (le mode `file://` empêche de lire les pixels).
+  - `normalize: true` : chaque pose est dessinée à la même hauteur visible, car les poses de la vampire n'ont pas la même échelle (la face mesure 623 px, les autres environ 445 px).
+  - `loadAssets()` charge tous les personnages dans `assets.characters`. `assets.character` est le personnage joué : `Character`, `drawMiniZay()` et les mini-jeux le lisent au moment de dessiner.
+- `vampire_left.png` n'existait qu'en JPEG ; il a été créé en miroir de `vampire_right.png` (`sips -f horizontal`).
+- Le grimoire a 3 chapitres (onglets) :
+  - **Games** : les jeux, comme avant.
+  - **Characters** : « Play as … » change le personnage. Le jeu commence toujours avec Zay, et le choix n'est pas sauvegardé.
+  - **Settings** (`src/grimoire/settings.js`) : son, vue debug des mini-jeux, retour au pilote de course d'origine.
+  - Tab, Maj+Tab ou 1 2 3 changent de chapitre.
+- **À faire** : Moo (`assets/character/moo_*`) n'a qu'une pose en PNG transparent ; les autres sont des JPEG à fond blanc, à détourer avant de l'ajouter à `CHARACTERS`.
+
+## 2026-11-30 — Pièces à explorer : Grand Escalier + Cuisine
+
+- On se promène dans ces pièces, sans but de jeu (`src/house/`). Le plan : couloir (bord droit, E) ↔ Grand Escalier (porte centrale) ↔ Cuisine. Les escaliers vers l'étage sont dessinés, mais l'étage est « encore fermé ».
+- `RoomScene` (`roomScene.js`) est la base des pièces :
+  - marche avec la même perspective que le couloir ;
+  - `spots` : objets à examiner avec E, sorties `to`, pages `page`. Les réactions changent selon le nombre de visites ;
+  - boîte de message tapée lettre par lettre en haut de l'écran ;
+  - obscurité avec trous de lumière (`engine/darkness.js`).
+- **Jumpscares**
+  - Déroulement : 1,6 s de tension (les bougies vacillent et baissent, deux battements de cœur), puis `JumpScare extends Vehicle` (un visage pixel qui fonce sur la caméra, avec tremblement, flash et cri).
+  - Mode Soft : un petit fantôme traverse l'écran en disant « boo! ».
+  - Réglage dans grimoire → Settings → Jumpscares (On / Soft / Off), état dans `house.scares`.
+  - Il y a des jumpscares scénarisés (le portrait au 2e regard, le placard de la cuisine) et des jumpscares au hasard (60 % des visites, entre 30 et 75 s, au moins 60 s entre deux).
+- **Ambiance** (tout ce qui bouge est un `Vehicle`) :
+  - lustre qui se balance ;
+  - dame fantôme sur le balcon ;
+  - bulles du chaudron ;
+  - assiette du poltergeist ;
+  - pas à l'étage, orage, bocaux d'yeux qui clignent.
+- **Pages déchirées** : 4 pages (horloge, manteau, recette, chaudron) racontent l'histoire des Ashgrave. Le compteur s'affiche dans le grimoire.
+- **Décor** : dessin original en code, dans l'ambiance des images d'inspiration (papier peint violet, or, colonnes, double escalier, tapis rouge), sans les recopier.
+- **À faire** : l'étage (bibliothèque, salon des poupées), la cave, et ce que débloquent les 4 pages.

@@ -1,9 +1,18 @@
 import {GAMES} from './games.js';
+import {SETTINGS} from './settings.js';
+import {CHARACTERS} from '../character/characterTypes.js';
 import {audio} from '../core/audio.js';
+import {toast} from '../core/overlays.js';
 import {mulberry} from '../scenes/hallwayRoom.js';
+import {house, PAGE_COUNT} from '../house/houseState.js';
 
 const PER_PAGE = 6;
 const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+const TABS = [
+  {id:"games",      label:"Games",      items:GAMES},
+  {id:"characters", label:"Characters", items:CHARACTERS},
+  {id:"settings",   label:"Settings",   items:SETTINGS},
+];
 const $ = id => document.getElementById(id);
 
 // Book markup (styles in styles/grimoire.css)
@@ -18,7 +27,7 @@ const MARKUP = `
   <div class="spread" id="spread" hidden>
     <i class="stud s1"></i><i class="stud s2"></i><i class="stud s3"></i><i class="stud s4"></i>
     <section class="page left" id="leftPage">
-      <div class="head">~ Index ~</div>
+      <nav class="tabs" id="tabs">${TABS.map((t, i) => `<button data-tab="${i}">${t.label}</button>`).join("")}</nav>
       <ul class="list" id="gameList"></ul>
       <div class="foot">
         <button id="prevBtn">◀ prev</button><span id="pageNum">I</span><button id="nextBtn">next ▶</button>
@@ -39,22 +48,30 @@ const MARKUP = `
   <div class="hint" id="hint">E — open the book</div>
 </div>`;
 
-// The DOM grimoire from reference/hallway-prototype (purple leather cover → open book).
+// The DOM grimoire from reference/hallway-prototype (purple leather cover → open book),
+// with three tabs: Games (play a mini-game), Characters (who you play) and Settings.
 export class GrimoireBook{
-  constructor({onPlay, onClose}){
-    this.onPlay = onPlay; this.onClose = onClose;
+  constructor({onPlay, onClose, onCharacter, currentCharacter}){
+    this.onPlay = onPlay; this.onClose = onClose; this.onCharacter = onCharacter; this.currentCharacter = currentCharacter;
     if (!$("bookLayer")) document.body.insertAdjacentHTML("beforeend", MARKUP);
-    this.mode = "closed";   // closed | cover | book
-    this.sel = 0;
-    this.pages = Math.max(1, Math.ceil(GAMES.length / PER_PAGE));
+    this.mode = "closed";   // closed | cover | opening | book
+    this.tab = 0; this.sels = TABS.map(() => 0);
     this.layer = $("bookLayer"); this.cover = $("cover"); this.spread = $("spread");
     this.list = $("gameList"); this.hint = $("hint");
+    this.tabButtons = [...$("tabs").querySelectorAll("button")];
+    this.tabButtons.forEach((b, i) => b.onclick = () => this.setTab(i));
     this.cover.addEventListener("click", () => this.openSpread());
-    $("prevBtn").onclick = () => this.turn(Math.floor(this.sel/PER_PAGE) - 1);
-    $("nextBtn").onclick = () => this.turn(Math.floor(this.sel/PER_PAGE) + 1);
+    $("prevBtn").onclick = () => this.turn(this.page - 1);
+    $("nextBtn").onclick = () => this.turn(this.page + 1);
     $("playBtn").onclick = () => this.play();
     drawSigil();
   }
+
+  get items(){ return TABS[this.tab].items; }
+  get sel(){ return this.sels[this.tab]; }
+  set sel(v){ this.sels[this.tab] = v; }
+  get page(){ return Math.floor(this.sel / PER_PAGE); }
+  get pages(){ return Math.max(1, Math.ceil(this.items.length / PER_PAGE)); }
 
   openCover(){
     this.mode = "cover";
@@ -70,8 +87,8 @@ export class GrimoireBook{
   }
   showSpread(){
     this.layer.hidden = false; this.cover.hidden = true; this.spread.hidden = false; this.mode = "book";
-    this.hint.textContent = "↑↓ choose  ·  ←→ turn page  ·  Enter play  ·  Esc close";
-    this.renderList(); this.renderDetail();
+    this.hint.textContent = `Tab or 1 2 3 — chapter  ·  ↑↓ choose  ·  ←→ turn page  ·  Enter select  ·  Esc close  ·  torn pages found: ${house.pages.size} / ${PAGE_COUNT}`;
+    this.render();
   }
   hide(){ this.layer.hidden = true; this.mode = "closed"; }
   close(){ this.hide(); this.onClose(); }
@@ -80,32 +97,50 @@ export class GrimoireBook{
     if (this.mode === "opening" || this.mode === "closed") return;
     if (k === "escape" || (k === "e" && this.mode === "book")) { this.close(); return; }
     if (this.mode === "cover"){ if (k === "e" || k === "enter" || k === " ") this.openSpread(); return; }
-    const page = Math.floor(this.sel / PER_PAGE);
-    if (k === "arrowdown" || k === "s") this.select(Math.min(GAMES.length-1, this.sel+1));
-    else if (k === "arrowup" || k === "w") this.select(Math.max(0, this.sel-1));
-    else if (k === "arrowright" || k === "d") this.turn(page+1);
-    else if (k === "arrowleft" || k === "a") this.turn(page-1);
+    if (k === "tab") { e.preventDefault(); this.setTab((this.tab + (e.shiftKey ? TABS.length - 1 : 1)) % TABS.length); return; }
+    if (k === "1" || k === "2" || k === "3") { this.setTab(Number(k) - 1); return; }
+    if (k === "arrowdown" || k === "s") this.select(Math.min(this.items.length-1, this.sel+1));
+    else if (k === "arrowup" || k === "w" || k === "z") this.select(Math.max(0, this.sel-1));
+    else if (k === "arrowright" || k === "d") this.turn(this.page+1);
+    else if (k === "arrowleft" || k === "a" || k === "q") this.turn(this.page-1);
     else if (k === "enter" || k === " ") { e.preventDefault(); this.play(); }
   }
 
+  setTab(i){
+    if (i === this.tab) return;
+    this.tab = i; this.flipAnim(); audio.flip(); this.render();
+  }
   select(i){
-    const before = Math.floor(this.sel / PER_PAGE); this.sel = i;
-    if (Math.floor(this.sel / PER_PAGE) !== before){ this.flipAnim(); audio.flip(); this.renderList(); }
+    const before = this.page; this.sel = i;
+    if (this.page !== before){ this.flipAnim(); audio.flip(); this.renderList(); }
     else { [...this.list.children].forEach((li,j) => li.classList.toggle("sel", before*PER_PAGE + j === this.sel)); audio.tick(); }
     this.renderDetail();
   }
   turn(p){
     if (p < 0 || p >= this.pages) return;
-    this.sel = Math.min(GAMES.length-1, p*PER_PAGE); this.flipAnim(); audio.flip(); this.renderList(); this.renderDetail();
+    this.sel = Math.min(this.items.length-1, p*PER_PAGE); this.flipAnim(); audio.flip(); this.render();
   }
   flipAnim(){ ["leftPage","rightPage"].forEach(id => { const el = $(id); el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); }); }
 
+  render(){
+    this.tabButtons.forEach((b, i) => b.classList.toggle("on", i === this.tab));
+    this.renderList(); this.renderDetail();
+  }
+
+  // the small label on the right of a line of the list
+  label(item, i){
+    const tab = TABS[this.tab].id;
+    if (tab === "characters") return item.id === this.currentCharacter() ? "✓" : "";
+    if (tab === "settings") return item.value();
+    return ROMAN[i] || i+1;
+  }
+
   renderList(){
-    const page = Math.floor(this.sel / PER_PAGE);
+    const page = this.page;
     this.list.innerHTML = "";
-    GAMES.slice(page*PER_PAGE, page*PER_PAGE + PER_PAGE).forEach((gm, j) => {
+    this.items.slice(page*PER_PAGE, page*PER_PAGE + PER_PAGE).forEach((item, j) => {
       const i = page*PER_PAGE + j, li = document.createElement("li");
-      li.innerHTML = `<span>${gm.name}</span><span class="n">${ROMAN[i] || i+1}</span>`;
+      li.innerHTML = `<span>${item.name}</span><span class="n">${this.label(item, i)}</span>`;
       if (i === this.sel) li.classList.add("sel");
       li.onmouseenter = () => { if (this.sel !== i) this.select(i); };
       li.onclick = () => this.select(i);
@@ -116,24 +151,50 @@ export class GrimoireBook{
     $("prevBtn").disabled = page === 0;
     $("nextBtn").disabled = page >= this.pages-1;
   }
+
   renderDetail(){
-    const gm = GAMES[this.sel];
-    $("dTitle").textContent = gm.name;
-    $("dDesc").textContent = gm.desc;
-    const art = $("dArt"); art.innerHTML = "";
-    if (gm.image){ const img = new Image(); img.src = gm.image; img.alt = gm.name; art.appendChild(img); }
-    else art.appendChild(monster(gm.name, gm.color));
-    const skulls = [1,2,3,4,5].map(n => `<span class="skull ${n <= gm.fear ? "" : "off"}">☠</span>`).join("");
-    $("dStats").innerHTML =
-      `<div class="stat"><span class="k">Fear</span>${skulls}</div>
-       <div class="stat"><span class="k">Players</span>${gm.players}</div>
-       <div class="stat"><span class="k">Time</span>${gm.time}</div>`;
-    const btn = $("playBtn");
-    btn.textContent = gm.playable ? "▶ Enter the game" : "Locked…";
-    btn.classList.toggle("locked", !gm.playable);
+    const item = this.items[this.sel], tab = TABS[this.tab].id;
+    const art = $("dArt"), btn = $("playBtn");
+    $("dTitle").textContent = item.name;
+    $("dDesc").textContent = item.desc;
+    art.innerHTML = ""; art.classList.toggle("portrait", tab === "characters");
+    if (tab === "games") {
+      art.appendChild(item.image ? Object.assign(new Image(), {src:item.image, alt:item.name}) : monster(item.name, item.color));
+      const skulls = skullRow(item.fear);
+      $("dStats").innerHTML = stat("Fear", skulls) + stat("Players", item.players) + stat("Time", item.time);
+      btn.textContent = item.playable ? "▶ Enter the game" : "Locked…";
+      btn.classList.toggle("locked", !item.playable);
+    } else if (tab === "characters") {
+      art.appendChild(Object.assign(new Image(), {src:`assets/character/png/${item.file}_front.png`, alt:item.name}));
+      const t = item.traits;
+      $("dStats").innerHTML = stat("Style", t.Style) + stat("Fear", skullRow(t.Fear)) + stat("Likes", t.Likes);
+      const current = item.id === this.currentCharacter();
+      btn.textContent = current ? "✓ Already chosen" : "▶ Play as " + item.name;
+      btn.classList.toggle("locked", current);
+    } else {
+      art.appendChild(monster(item.name, "#8a6ab0"));
+      $("dStats").innerHTML = stat("Now", item.value());
+      btn.textContent = item.button();
+      btn.classList.remove("locked");
+    }
   }
-  play(){ this.onPlay(GAMES[this.sel]); }
+
+  // Enter / the big button: depends on the chapter
+  play(){
+    const item = this.items[this.sel], tab = TABS[this.tab].id;
+    if (tab === "games") { this.onPlay(item); return; }
+    if (tab === "characters") {
+      if (item.id === this.currentCharacter()) return;
+      this.onCharacter(item.id); audio.thud(); toast(`You are now ${item.name}`);
+    } else {
+      const msg = item.act(); if (msg) toast(msg); audio.tick();
+    }
+    this.renderList(); this.renderDetail();
+  }
 }
+
+function stat(k, v){ return `<div class="stat"><span class="k">${k}</span>${v}</div>`; }
+function skullRow(n){ return [1,2,3,4,5].map(i => `<span class="skull ${i <= n ? "" : "off"}">☠</span>`).join(""); }
 
 /* little symmetric creature icon per game (used when no image is given) */
 function monster(seedStr, color){
