@@ -7,7 +7,7 @@ import {Ghost} from './ghost.js';
 import {MazeWalker} from './mazeWalker.js';
 import {OilFlask} from './oilFlask.js';
 import {text, panel} from '../../ui/draw.js';
-import {audio} from '../../core/audio.js';
+import {sound} from '../../core/sound.js';
 
 const GHOSTS = 5, FLASKS = 6, LIVES = 3;
 const MIN_LIGHT = 14;
@@ -55,7 +55,7 @@ export class LanternMaze extends MiniGame{
       g.update();
       const dx = g.x - p.x, dy = g.y - p.y;
       if (p.hurt === 0 && dx * dx + dy * dy < 9 * 9) {
-        this.lives--; p.hurt = 120; audio.hurt();
+        this.lives--; p.hurt = 120; sound.play('playerHurt');
         this.popup(p.x, p.y - 14, '−1 vie', '#ff8a8a');
         g.mode = 'patrol'; g.calm = 240; g.pickTarget(); g.vx = dx * .3; g.vy = dy * .3;
       }
@@ -64,7 +64,7 @@ export class LanternMaze extends MiniGame{
       if (f.taken) continue;
       f.applyBehaviors(); f.update();
       const dx = f.x - p.x, dy = f.y - p.y;
-      if (dx * dx + dy * dy < 10 * 10) { f.taken = true; this.oil = Math.min(100, this.oil + 40); audio.chime(); this.popup(f.x, f.y - 8, '+ huile', '#9ad0e0'); }
+      if (dx * dx + dy * dy < 10 * 10) { f.taken = true; this.oil = Math.min(100, this.oil + 40); sound.play('pickup'); this.popup(f.x, f.y - 8, '+ huile', '#9ad0e0'); }
     }
 
     if (this.lives <= 0) this.finish(false, 'Les fantômes t’ont rattrapée dans le noir.');

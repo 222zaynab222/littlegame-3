@@ -2,6 +2,7 @@
 // (the id is the key of the game in src/main.js); the others are placeholders and show "locked".
 export const GAMES = [
   { id:"race", playable:true, name:"Race Cars", desc:"Three ghostly rivals, five cursed tracks. Win a race to unlock the next one.", fear:2, players:"1", time:"3 min", color:"#d95a50" },
+  { id:"chase",     playable:true, name:"The Final Chase",    desc:"Run to the attic with the Witch, the Vampire and Frankenstein on your heels. Your boosts are your only weapons.", fear:5, players:"1", time:"2 min", color:"#c0303a" },
   { id:"belfry",    playable:true, name:"Bat Belfry",         desc:"A hundred and forty bats guard five keys in the bell tower. Steal them all before midnight.", fear:3, players:"1", time:"60 s",  color:"#e0b060" },
   { id:"maze",      playable:true, name:"Lantern Maze",       desc:"Your light shrinks with every step. Reach the exit in the dark.",                            fear:4, players:"1", time:"3 min", color:"#d0b050" },
   { id:"wisps",     playable:true, name:"Will-o'-Wisp Jar",   desc:"Catch the wisps of the garden in your jar. The blue ones are shy, the gold ones rare.",     fear:1, players:"1", time:"60 s",  color:"#9ae0b0" },

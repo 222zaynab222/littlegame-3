@@ -8,7 +8,7 @@ import {LostSoul} from './lostSoul.js';
 import {Reaper} from './reaper.js';
 import {Tombstone} from './tombstone.js';
 import {text, panel} from '../../ui/draw.js';
-import {audio} from '../../core/audio.js';
+import {sound} from '../../core/sound.js';
 
 const SOULS = 18, GOAL = 12, TIME = 120;
 const CRYPT = {x: 580, y: 82};          // the crypt door, where souls are safe
@@ -50,11 +50,11 @@ export class GraveyardShepherd extends MiniGame{
       if (!s.active) continue;
       const cx = s.x - CRYPT.x, cy = s.y - CRYPT.y;
       if (s.state === 'following' && cx * cx + cy * cy < 36 * 36) {
-        s.state = 'saved'; this.saved++; audio.chime(); this.popup(CRYPT.x, CRYPT.y - 20, `${this.saved} / ${GOAL}`, '#e8f6ff');
+        s.state = 'saved'; this.saved++; sound.play('pickup'); this.popup(CRYPT.x, CRYPT.y - 20, `${this.saved} / ${GOAL}`, '#e8f6ff');
         continue;
       }
       const rx = s.x - r.x, ry = s.y - r.y;
-      if (rx * rx + ry * ry < 10 * 10) { s.state = 'taken'; this.taken++; audio.hurt(); this.popup(s.x, s.y - 10, 'emportée…', '#ff8a8a'); r.target = null; }
+      if (rx * rx + ry * ry < 10 * 10) { s.state = 'taken'; this.taken++; sound.play('playerHurt'); this.popup(s.x, s.y - 10, 'emportée…', '#ff8a8a'); r.target = null; }
     }
     // faded souls leave the list (swap-remove)
     for (let i = souls.length - 1; i >= 0; i--) if (souls[i].fade <= 0) { souls[i] = souls[souls.length - 1]; souls.pop(); }

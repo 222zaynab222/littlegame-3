@@ -1,0 +1,20 @@
+/* ============ STORY: "Who are you?" character menu ============ */
+#selectLayer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:25;
+  background:radial-gradient(ellipse at center,rgba(40,10,50,.7),rgba(3,1,6,.95));animation:appear .4s ease-out}
+#selectLayer[hidden]{display:none}
+.select-box{width:min(94vw,980px);background:var(--plum);clip-path:var(--notch);padding:clamp(12px,2vw,24px);
+  box-shadow:inset 0 -8px 0 var(--plum-dark),inset 0 4px 0 var(--plum-light);text-align:center}
+.select-box h2{margin:0;color:var(--gold);font-size:clamp(16px,3vw,26px);letter-spacing:3px;text-transform:uppercase;text-shadow:3px 3px 0 var(--plum-dark)}
+.select-sub{margin:6px 0 14px;color:#c7a7cf;font-size:clamp(8px,1.2vw,11px);letter-spacing:1px}
+.select-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.4vw,14px)}
+.select-card{font:inherit;cursor:pointer;border:0;padding:clamp(6px,1vw,10px);background:var(--paper);color:var(--ink);
+  clip-path:var(--notch-sm);display:flex;flex-direction:column;gap:6px;align-items:center;
+  box-shadow:inset 0 -4px 0 var(--paper-dark);transition:transform .15s}
+.select-card.sel{background:#fff4dc;transform:translateY(-6px);box-shadow:inset 0 0 0 3px var(--accent,var(--gold)),inset 0 -4px 0 var(--paper-dark)}
+.select-pic{width:100%;aspect-ratio:3/4;background:radial-gradient(circle at 50% 60%,#3a2a48,#1d1622 70%);clip-path:var(--notch-sm);display:flex;align-items:flex-end;justify-content:center}
+.select-pic img{width:90%;height:95%;object-fit:contain;object-position:bottom}
+.select-name{background:var(--plum);color:var(--gold);width:100%;padding:6px 0;font-size:clamp(9px,1.5vw,14px);letter-spacing:2px;text-transform:uppercase;clip-path:var(--notch-sm)}
+.select-card.sel .select-name{background:var(--accent,var(--plum));color:#fff8e8}
+.select-card p{margin:0;font-size:clamp(7px,1vw,10px);line-height:1.6;min-height:5em}
+.select-hint{margin-top:12px;color:#8d7f96;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+@media (max-width:640px){.select-cards{grid-template-columns:repeat(2,1fr)}}

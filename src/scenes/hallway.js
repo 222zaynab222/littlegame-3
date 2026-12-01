@@ -1,7 +1,16 @@
 import {W,H,SCONCES,CANDLE_TOP,PORTRAITS,LECTERN_X,BOOK_Y,DOOR,WIN,r,buildHallwayBackground} from './hallwayRoom.js';
 import {GrimoireBook} from '../grimoire/grimoireBook.js';
-import {audio} from '../core/audio.js';
+import {sound} from '../core/sound.js';
 import {showFade} from '../core/overlays.js';
+import {Character} from '../character/character.js';
+import {characterById} from '../character/characterTypes.js';
+import {StoryCaption} from '../story/storyCaption.js';
+import {CharacterSelect} from '../story/characterSelect.js';
+import {story} from '../story/storyState.js';
+import {ORDER, SLAM_LINES, ALONE_LINES, LOCKED_LINES} from '../story/prologue.js';
+import {aloneComic} from '../story/comics.js';
+
+
 
 // Depth on the hallway floor: feet between BACK_Y (against the wall, near the door/lectern)
 // and FRONT_Y (closest to the camera). FLOOR_Y is the original 1:1 size from the package.
@@ -11,8 +20,12 @@ export function hallwayHeight(y){ return BASE_H * (1 + (y - FLOOR_Y) * .009); }
 // Entrance hallway + grimoire, ported from reference/hallway-prototype/hallway.js.
 // The project's main loop drives it (update/render) and forwards keys to onKey().
 export class HallwayScene{
-  constructor(ctx, canvas, character, hooks){
-    this.ctx = ctx; this.canvas = canvas; this.character = character; this.hooks = hooks;
+  // sprites = every friend's poses (for the prologue, when the four of them stand here)
+  constructor(ctx, canvas, character, hooks, sprites){
+    this.ctx = ctx; this.canvas = canvas; this.character = character; this.hooks = hooks; this.sprites = sprites;
+    this.caption = new StoryCaption();
+    this.select = new CharacterSelect(id => this.chosen(id));
+    this.extras = []; this.hideCharacter = false; this.storyTimer = 0;
     const {bg, dust} = buildHallwayBackground();
     this.bg = bg; this.dust = dust;
     this.dark = document.createElement("canvas"); this.dark.width = W; this.dark.height = H; this.d = this.dark.getContext("2d");
@@ -24,8 +37,6 @@ export class HallwayScene{
     this.book = new GrimoireBook({
       onPlay: game => this.hooks.startGame(game),
       onClose: () => { this.mode = "walk"; this.character.setState("idle"); },
-      onCharacter: id => this.hooks.chooseCharacter(id),
-      currentCharacter: () => this.hooks.currentCharacter(),
     });
     this.promptEl = document.getElementById("prompt");
     this.lastPrompt = undefined;
@@ -38,6 +49,25 @@ export class HallwayScene{
     this.mode = "walk"; this.active = true;
     if (from === "outside") showFade();
   }
+  /* ---------- story: the prologue inside ---------- */
+
+  // after the comic: the four friends are inside, then "Who are you?"
+  startPrologue(){
+    this.enter("story");
+    this.extras = ORDER.map((id, i) => { const c = new Character(this.sprites[id]); c.id = id; c.x = 150 + i * 52; c.y = FLOOR_Y; c.facing = "front"; return c; });
+    this.hideCharacter = true; this.mode = "story"; this.storyTimer = .8;
+  }
+
+  // the player picked a friend in the menu: comic page (the lights go out, the others vanish)
+  chosen(id){
+    story.player = id; story.chapter = "search"; story.locked = true;
+    this.hooks.chooseCharacter(id);
+    const me = this.extras.find(c => c.id === id);
+    this.character.x = me.x; this.character.y = me.y; this.character.facing = "front"; this.character.setState("idle");
+    this.extras = []; this.hideCharacter = false;
+    this.hooks.playComic(aloneComic(id), () => this.caption.say(ALONE_LINES(characterById(id).name), () => { this.mode = "walk"; }));
+  }
+
   exit(){ this.active = false; this.book.hide(); this.mode = "walk"; this.showPrompt(null); }
   // back from the race menus: straight to the open book
   reopenBook(){ this.active = true; this.mode = "book"; this.character.setState("back", 99); this.book.showSpread(); }
@@ -54,12 +84,18 @@ export class HallwayScene{
     if (n === "book"){
       c.x += (LECTERN_X - c.x) * .5; c.y = FLOOR_Y; c.setState("back", 99); this.mode = "busy";
       setTimeout(() => { if (this.active && this.mode === "busy"){ this.mode = "book"; this.book.openCover(); } }, 420);
-    } else if (n === "door") this.hooks.exitHouse();
-    else if (n === "stairs") { audio.creak(); this.hooks.goTo("staircase", "hallway"); }
+    } else if (n === "door") {
+      if (story.locked) { sound.play('doorLocked'); this.mode = "story"; this.caption.say(LOCKED_LINES, () => { this.mode = "walk"; }); }
+      else this.hooks.exitHouse();
+    }
+    else if (n === "stairs") { sound.play('doorOpen'); this.hooks.goTo("staircase", "hallway"); }
   }
 
   // returns true when the key was used by the hallway (main.js then ignores it)
   onKey(k, e){
+    if (this.select.open){ this.select.key(k, e); return true; }
+    if (this.caption.open){ if ((k === "e" || k === "enter" || k === " ") && !e.repeat) this.caption.advance(); return true; }
+    if (this.mode === "story") return true;
     if (this.mode === "walk"){
       if ((k === "e" || k === "enter") && !e.repeat){ this.interact(); return true; }
       return false;
@@ -67,11 +103,13 @@ export class HallwayScene{
     this.book.key(k, e);
     return true;
   }
-  click(){ if (this.mode === "walk" && this.near() === "book") this.interact(); }
+  click(){ if (this.caption.open) this.caption.advance(); else if (this.mode === "walk" && this.near() === "book") this.interact(); }
 
   update(dt, keys){
     const c = this.character;
     this.t += dt;
+    this.caption.update(dt);
+    if (this.storyTimer > 0 && (this.storyTimer -= dt) <= 0) this.caption.say(SLAM_LINES, () => this.select.show());
     if (this.mode === "walk"){
       const atBook = Math.abs(c.x - LECTERN_X) < 40;
       // at the lectern she stands on its line, so she's always the same size there
@@ -88,9 +126,9 @@ export class HallwayScene{
 
     const s = this.spook;
     s.next -= dt; s.eyesRed = Math.max(0, s.eyesRed - dt); s.dim = Math.max(0, s.dim - dt);
-    if (s.next <= 0){ s.eyesRed = 2.2; s.dim = 1.4; s.next = 15 + Math.random()*20; audio.creak(); }
+    if (s.next <= 0){ s.eyesRed = 2.2; s.dim = 1.4; s.next = 15 + Math.random()*20; sound.play('creepyAmbience'); }
 
-    this.showPrompt(this.mode === "walk" ? this.near() : null);
+    this.showPrompt(this.mode === "walk" && !this.caption.open ? this.near() : null);
   }
 
   /* lights: x, y, radius, strength — add more here to light new props */
@@ -128,7 +166,8 @@ export class HallwayScene{
 
     ctx.globalAlpha = .25; this.dust.forEach(p => r(ctx, p.x, p.y, 1, 1, "#d8c8a0")); ctx.globalAlpha = 1;
 
-    c.draw(ctx, hallwayHeight(c.y));
+    for (const f of this.extras.slice().sort((a, b) => a.y - b.y)) f.draw(ctx, hallwayHeight(f.y));
+    if (!this.hideCharacter) c.draw(ctx, hallwayHeight(c.y));
 
     // darkness with light holes
     d.globalCompositeOperation = "source-over"; d.clearRect(0,0,W,H);
@@ -160,6 +199,8 @@ export class HallwayScene{
     });
     this.motes.forEach(m => { ctx.globalAlpha = Math.max(0, m.life); r(ctx, m.x, m.y, 1, 1, "#c9a8ff"); });
     ctx.globalAlpha = 1;
+
+    this.caption.draw(ctx);
   }
 
   showPrompt(n){

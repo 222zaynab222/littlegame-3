@@ -1,16 +1,14 @@
 import {GAMES} from './games.js';
 import {SETTINGS} from './settings.js';
-import {CHARACTERS} from '../character/characterTypes.js';
-import {audio} from '../core/audio.js';
+import {sound} from '../core/sound.js';
 import {toast} from '../core/overlays.js';
 import {mulberry} from '../scenes/hallwayRoom.js';
-import {house, PAGE_COUNT} from '../house/houseState.js';
+import {house} from '../house/houseState.js';
 
 const PER_PAGE = 6;
 const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
 const TABS = [
   {id:"games",      label:"Games",      items:GAMES},
-  {id:"characters", label:"Characters", items:CHARACTERS},
   {id:"settings",   label:"Settings",   items:SETTINGS},
 ];
 const $ = id => document.getElementById(id);
@@ -49,10 +47,10 @@ const MARKUP = `
 </div>`;
 
 // The DOM grimoire from reference/hallway-prototype (purple leather cover → open book),
-// with three tabs: Games (play a mini-game), Characters (who you play) and Settings.
+// with two tabs: Games (play a mini-game) and Settings. (Who you play is chosen when you enter the house.)
 export class GrimoireBook{
-  constructor({onPlay, onClose, onCharacter, currentCharacter}){
-    this.onPlay = onPlay; this.onClose = onClose; this.onCharacter = onCharacter; this.currentCharacter = currentCharacter;
+  constructor({onPlay, onClose}){
+    this.onPlay = onPlay; this.onClose = onClose;
     if (!$("bookLayer")) document.body.insertAdjacentHTML("beforeend", MARKUP);
     this.mode = "closed";   // closed | cover | opening | book
     this.tab = 0; this.sels = TABS.map(() => 0);
@@ -77,17 +75,17 @@ export class GrimoireBook{
     this.mode = "cover";
     this.layer.hidden = false; this.spread.hidden = true; this.cover.hidden = false; this.cover.classList.remove("opening");
     this.hint.textContent = "E or click — open the book  ·  Esc — step away";
-    audio.thud();
+    sound.play('bookOpen');
   }
   openSpread(){
     if (this.mode !== "cover") return;
     this.mode = "opening";
-    this.cover.classList.add("opening"); audio.flip();
+    this.cover.classList.add("opening"); sound.play('pageTurn');
     setTimeout(() => this.showSpread(), 550);
   }
   showSpread(){
     this.layer.hidden = false; this.cover.hidden = true; this.spread.hidden = false; this.mode = "book";
-    this.hint.textContent = `Tab or 1 2 3 — chapter  ·  ↑↓ choose  ·  ←→ turn page  ·  Enter select  ·  Esc close  ·  torn pages found: ${house.pages.size} / ${PAGE_COUNT}`;
+    this.hint.textContent = `Tab or 1 2 — chapter  ·  ↑↓ choose  ·  ←→ turn page  ·  Enter select  ·  Esc close  ·  boosts: garlic ×${house.boosts.garlic} · water ×${house.boosts.water} · fire ×${house.boosts.fire}`;
     this.render();
   }
   hide(){ this.layer.hidden = true; this.mode = "closed"; }
@@ -98,7 +96,7 @@ export class GrimoireBook{
     if (k === "escape" || (k === "e" && this.mode === "book")) { this.close(); return; }
     if (this.mode === "cover"){ if (k === "e" || k === "enter" || k === " ") this.openSpread(); return; }
     if (k === "tab") { e.preventDefault(); this.setTab((this.tab + (e.shiftKey ? TABS.length - 1 : 1)) % TABS.length); return; }
-    if (k === "1" || k === "2" || k === "3") { this.setTab(Number(k) - 1); return; }
+    if (k === "1" || k === "2") { this.setTab(Number(k) - 1); return; }
     if (k === "arrowdown" || k === "s") this.select(Math.min(this.items.length-1, this.sel+1));
     else if (k === "arrowup" || k === "w" || k === "z") this.select(Math.max(0, this.sel-1));
     else if (k === "arrowright" || k === "d") this.turn(this.page+1);
@@ -108,17 +106,17 @@ export class GrimoireBook{
 
   setTab(i){
     if (i === this.tab) return;
-    this.tab = i; this.flipAnim(); audio.flip(); this.render();
+    this.tab = i; this.flipAnim(); sound.play('pageTurn'); this.render();
   }
   select(i){
     const before = this.page; this.sel = i;
-    if (this.page !== before){ this.flipAnim(); audio.flip(); this.renderList(); }
-    else { [...this.list.children].forEach((li,j) => li.classList.toggle("sel", before*PER_PAGE + j === this.sel)); audio.tick(); }
+    if (this.page !== before){ this.flipAnim(); sound.play('pageTurn'); this.renderList(); }
+    else { [...this.list.children].forEach((li,j) => li.classList.toggle("sel", before*PER_PAGE + j === this.sel)); }
     this.renderDetail();
   }
   turn(p){
     if (p < 0 || p >= this.pages) return;
-    this.sel = Math.min(this.items.length-1, p*PER_PAGE); this.flipAnim(); audio.flip(); this.render();
+    this.sel = Math.min(this.items.length-1, p*PER_PAGE); this.flipAnim(); sound.play('pageTurn'); this.render();
   }
   flipAnim(){ ["leftPage","rightPage"].forEach(id => { const el = $(id); el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); }); }
 
@@ -130,7 +128,6 @@ export class GrimoireBook{
   // the small label on the right of a line of the list
   label(item, i){
     const tab = TABS[this.tab].id;
-    if (tab === "characters") return item.id === this.currentCharacter() ? "✓" : "";
     if (tab === "settings") return item.value();
     return ROMAN[i] || i+1;
   }
@@ -157,20 +154,13 @@ export class GrimoireBook{
     const art = $("dArt"), btn = $("playBtn");
     $("dTitle").textContent = item.name;
     $("dDesc").textContent = item.desc;
-    art.innerHTML = ""; art.classList.toggle("portrait", tab === "characters");
+    art.innerHTML = "";
     if (tab === "games") {
       art.appendChild(item.image ? Object.assign(new Image(), {src:item.image, alt:item.name}) : monster(item.name, item.color));
       const skulls = skullRow(item.fear);
       $("dStats").innerHTML = stat("Fear", skulls) + stat("Players", item.players) + stat("Time", item.time);
       btn.textContent = item.playable ? "▶ Enter the game" : "Locked…";
       btn.classList.toggle("locked", !item.playable);
-    } else if (tab === "characters") {
-      art.appendChild(Object.assign(new Image(), {src:`assets/character/png/${item.file}_front.png`, alt:item.name}));
-      const t = item.traits;
-      $("dStats").innerHTML = stat("Style", t.Style) + stat("Fear", skullRow(t.Fear)) + stat("Likes", t.Likes);
-      const current = item.id === this.currentCharacter();
-      btn.textContent = current ? "✓ Already chosen" : "▶ Play as " + item.name;
-      btn.classList.toggle("locked", current);
     } else {
       art.appendChild(monster(item.name, "#8a6ab0"));
       $("dStats").innerHTML = stat("Now", item.value());
@@ -183,12 +173,7 @@ export class GrimoireBook{
   play(){
     const item = this.items[this.sel], tab = TABS[this.tab].id;
     if (tab === "games") { this.onPlay(item); return; }
-    if (tab === "characters") {
-      if (item.id === this.currentCharacter()) return;
-      this.onCharacter(item.id); audio.thud(); toast(`You are now ${item.name}`);
-    } else {
-      const msg = item.act(); if (msg) toast(msg); audio.tick();
-    }
+    const msg = item.act(); if (msg) toast(msg);
     this.renderList(); this.renderDetail();
   }
 }

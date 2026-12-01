@@ -8,7 +8,7 @@ import {Ingredient, INGREDIENT_NAMES, drawIngredient} from './ingredient.js';
 import {Cockroach} from './cockroach.js';
 import {AtticThing} from './atticThing.js';
 import {text, panel} from '../../ui/draw.js';
-import {audio} from '../../core/audio.js';
+import {sound} from '../../core/sound.js';
 
 const GOAL = 10, MAX_ANGER = 3, START_SEGMENTS = 5, STILL = ['eye', 'mushroom', 'candle', 'moth'];
 const FLOOR_ITEMS = 6, ROACHES = 3;
@@ -60,10 +60,10 @@ export class HungryAttic extends MiniGame{
     list.splice(index, 1);
     const t = this.thing, h = this.head; h.chew = 20;
     if (item.type === t.wants) {
-      this.fed++; this.grow(); t.mood = 50; audio.chime();
+      this.fed++; this.grow(); t.mood = 50; sound.play('pickup');
       this.popup(item.x, item.y - 8, 'Miam !', '#ffe28a');
     } else {
-      this.anger++; t.mood = -50; audio.hurt();
+      this.anger++; t.mood = -50; sound.play('wrongChoice');
       this.popup(item.x, item.y - 8, `Pas ça ! (${this.anger}/${MAX_ANGER})`, '#ff8a8a');
     }
     if (item.type !== 'roach') this.items.push(this.spawn(STILL[Math.floor(Math.random() * STILL.length)]));
@@ -89,7 +89,7 @@ export class HungryAttic extends MiniGame{
       const t = this.tail; if (t === h) break;
       const dx = r.x - t.x, dy = r.y - t.y;
       if (r.biteCooldown === 0 && dx * dx + dy * dy < 7 * 7) {
-        this.segments.pop(); r.biteCooldown = 150; audio.hurt();
+        this.segments.pop(); r.biteCooldown = 150; sound.play('playerHurt');
         this.popup(t.x, t.y - 6, 'crunch', '#d8a070');
       }
     }

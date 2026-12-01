@@ -1,0 +1,25 @@
+import {r} from '../scenes/hallwayRoom.js';
+import {BOOSTS, house} from './houseState.js';
+import {text, panel} from '../ui/draw.js';
+
+// Pixel icons of the boosts (about 10×10, centred on x, y).
+export function drawBoostIcon(ctx, kind, x, y){
+  x = Math.round(x); y = Math.round(y);
+  if (kind === 'garlic') {
+    r(ctx, x - 4, y - 2, 9, 7, '#efe6c8'); r(ctx, x - 3, y - 3, 7, 1, '#efe6c8'); r(ctx, x - 1, y - 6, 2, 4, '#c8b890');
+    r(ctx, x - 1, y - 2, 1, 7, '#cfc2a0'); r(ctx, x + 2, y - 1, 1, 6, '#cfc2a0'); r(ctx, x - 3, y + 4, 7, 1, '#b8a880');
+  } else if (kind === 'water') {
+    r(ctx, x - 1, y - 6, 3, 2, '#8a6a4a'); r(ctx, x - 2, y - 4, 5, 2, '#c8e0ff');
+    r(ctx, x - 4, y - 2, 9, 8, '#c8e0ff'); r(ctx, x - 3, y, 7, 5, '#4a90e0'); r(ctx, x - 3, y, 1, 3, '#a8d0ff');
+  } else {
+    r(ctx, x - 2, y - 1, 5, 6, '#ff8a2c'); r(ctx, x - 1, y - 5, 3, 6, '#ffb347'); r(ctx, x, y - 7, 1, 4, '#ffe28a');
+    r(ctx, x - 3, y + 1, 7, 4, '#ff6a1c'); r(ctx, x - 1, y + 2, 3, 2, '#fff0a0');
+  }
+}
+
+// little inventory panel (top right of the rooms)
+export function drawBoostBar(ctx, x = 520, y = 6){
+  panel(ctx, x, y, 114, 24, 'rgba(20,10,26,.8)', '#8a6a2a');
+  let k = 0;
+  for (const kind in BOOSTS) { drawBoostIcon(ctx, kind, x + 14 + k * 36, y + 13); text(ctx, '×' + house.boosts[kind], x + 22 + k * 36, y + 17, 9, BOOSTS[kind].color, 'left', true); k++; }
+}

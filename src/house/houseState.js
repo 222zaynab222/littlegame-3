@@ -1,21 +1,22 @@
-// What the player has discovered in the house, and how scary the house is allowed to be.
-// (Not saved: a new visit starts a new story.)
+// What the player has found in the house, and how scary the house is allowed to be.
+// (Not saved yet: a new visit starts a new story.)
 
 export const house = {
   scares: 'on',          // 'on' | 'soft' | 'off'  (grimoire → Settings → Jumpscares)
-  pages: new Set(),      // torn grimoire pages found in the rooms
+  boosts: {garlic: 0, water: 0, fire: 0},   // collected in the rooms, used in the final chase
+  taken: new Set(),      // ids of the spots whose boost was already taken
+  pages: new Set(),      // torn grimoire pages (given by the monsters after their games — story, later)
   lastScare: -1e9,       // time (s) of the last jumpscare, so they never come back to back
 };
 
 export const SCARE_COOLDOWN = 60;   // seconds between two random jumpscares
 
-// The torn pages: together they tell the story of the mansion.
-export const PAGES = {
-  clock:    {n: 'I',   text: '"Lord Ashgrave built this house in 1888, so that no guest would ever want to leave. None of them did."'},
-  table:    {n: 'II',  text: '"Lady Ashgrave cooked every night for the thing in the attic. It was never full."'},
-  coat:     {n: 'III', text: '"At 11:58 every clock in the house stops, and the portraits change their minds."'},
-  cauldron: {n: 'IV',  text: '"Her last recipe was a book that feeds on games. Whoever reads it becomes part of the house."'},
+// The three boosts for the final chase: one against each monster.
+export const BOOSTS = {
+  garlic: {name: 'Garlic',  against: 'the Vampire',     color: '#efe6c8', rgb: '240,230,200'},
+  water:  {name: 'Water',   against: 'the Witch',       color: '#6ab0ff', rgb: '110,170,255'},
+  fire:   {name: 'Fire',    against: 'Frankenstein',    color: '#ff9a3a', rgb: '255,150,60'},
 };
-export const PAGE_COUNT = Object.keys(PAGES).length;
+export const BOOSTS_PER_KIND = 3;     // hidden in the rooms: 3 of each
 
 export function nowSeconds(){ return performance.now() / 1000; }

@@ -4,7 +4,7 @@ import {FlyingPlate} from './flyingPlate.js';
 import {paintKitchen, drawJar, KDOOR, WINDOW, SHELF_X, SHELF_W, SHELF_Y, JARS, TABLE, HEARTH, CAULDRON, CUPBOARD} from './kitchenPainting.js';
 import {r, flame} from '../paint.js';
 import {glowSprite} from '../../engine/sprites.js';
-import {audio} from '../../core/audio.js';
+import {sound} from '../../core/sound.js';
 
 const SURFACE = CAULDRON.y - 10;
 
@@ -17,14 +17,16 @@ export class Kitchen extends RoomScene{
       entries: {staircase: 64},
       spots: [
         {id: 'door', x: 48, label: '← Back to the staircase', py: KDOOR.y + 40, to: 'staircase'},
-        {id: 'window', x: WINDOW.x + WINDOW.w / 2, label: 'Look out the window', py: WINDOW.y - 4,
-          use: (room, n) => { room.lightning = 1; audio.slam(); return n === 1 ? ['Rain on the glass. Someone is standing in the garden, waving at you.', '…You live alone.'] : ['Just rain now. And a wet handprint on the outside of the glass.']; }},
+        {id: 'window', x: WINDOW.x + WINDOW.w / 2, label: 'Look out the window', py: WINDOW.y - 4, boost: 'water',
+          use: (room, n) => { room.lightning = 1; sound.play('thunder'); return n === 1 ? ['Rain on the glass. Someone is standing in the garden, waving at you.', '…You came here with your friends. Where are they?', 'Rain leaks in under the window. You fill a little bottle with it.'] : ['Just rain now. And a wet handprint on the outside of the glass.']; }},
         {id: 'jars', x: SHELF_X + SHELF_W / 2, label: 'Look at the jars', py: SHELF_Y[0] - 24,
           use: (room, n) => { room.blink = 40; return n === 1 ? ['Jars of pickled… eyes.', 'One of them blinks.'] : ['They all look at the cupboard now.']; }},
-        {id: 'table', x: TABLE.x + TABLE.w / 2, label: 'Read the recipe', py: TABLE.y - 16, page: 'table',
-          use: (room, n) => n === 1 ? ['A recipe in a shaky hand: "Soup for the Thing upstairs."', '"One eye, two candles, one moth. Stir counter-clockwise. Do NOT taste."', 'There is another page stuck under it…'] : ['"Do NOT taste." Underlined three times.']},
-        {id: 'cauldron', x: CAULDRON.x, label: 'Stir the cauldron', py: HEARTH.open.y - 8, page: 'cauldron', pageAfter: 2,
-          use: (room, n) => n === 1 ? ['Something is still simmering. It smells like birthday cake.', 'No. Worse.'] : n === 2 ? ['You fish around with the ladle…'] : ['Bubble. Bubble. It sounds like whispering your name.']},
+        {id: 'table', x: TABLE.x + TABLE.w / 2, label: 'Read the recipe', py: TABLE.y - 16,
+          use: (room, n) => n === 1 ? ['A recipe in a shaky hand: "Soup for the Thing upstairs."', '"One eye, two candles, one moth. Stir counter-clockwise. Do NOT taste."', 'At the bottom: "Monsters hate three things: garlic, water and fire."'] : ['"Do NOT taste." Underlined three times.']},
+        {id: 'garlic', x: 381, label: 'Take the garlic', py: 50, boost: 'garlic',
+          use: (room, n) => n === 1 ? ['A braid of garlic hangs from the beam. Someone in this house is afraid of it.'] : ['Only the string is left.']},
+        {id: 'cauldron', x: CAULDRON.x, label: 'Stir the cauldron', py: HEARTH.open.y - 8, boost: 'fire', boostAfter: 2,
+          use: (room, n) => n === 1 ? ['Something is still simmering. It smells like birthday cake.', 'No. Worse.'] : n === 2 ? ['You light a long taper from the fire under the cauldron.'] : ['Bubble. Bubble. It sounds like whispering your name.']},
         {id: 'cupboard', x: CUPBOARD.x + CUPBOARD.w / 2, label: 'Open the cupboard', py: CUPBOARD.y - 10, use: (room, n) => room.openCupboard(n)},
       ],
     });
@@ -37,7 +39,7 @@ export class Kitchen extends RoomScene{
   openCupboard(n){
     if (n > 1) return ['Empty. Thankfully. (Is it?)'];
     this.say(['The cupboard door is ajar.', 'Something inside is scratching… and humming a lullaby.'], () => {
-      audio.slam();
+      sound.play('cupboardBang');
       if (!this.scare('hag')) this.say(['Just brooms. And a broom-shaped hole in the wall.']);
     });
     return null;
@@ -48,13 +50,13 @@ export class Kitchen extends RoomScene{
     if (Math.random() < .12) { this.bubbles.push(new CauldronBubble(CAULDRON.x - 14 + Math.random() * 28, SURFACE)); }
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
       const b = this.bubbles[i]; b.applyBehaviors(); b.update();
-      if (b.popped) { this.bubbles[i] = this.bubbles[this.bubbles.length - 1]; this.bubbles.pop(); if (Math.random() < .15) audio.bubble(); }
+      if (b.popped) { this.bubbles[i] = this.bubbles[this.bubbles.length - 1]; this.bubbles.pop(); if (Math.random() < .15) sound.play('cauldronBubble'); }
     }
     // the poltergeist throws a plate now and then
-    if (this.plate) { this.plate.applyBehaviors(); this.plate.update(); if (this.plate.justBroke) audio.shatter(); if (this.plate.done) this.plate = null; }
+    if (this.plate) { this.plate.applyBehaviors(); this.plate.update(); if (this.plate.justBroke) sound.play('plateShatter'); if (this.plate.done) this.plate = null; }
     else if (this.t > this.nextPlate) { this.plate = new FlyingPlate(140 + Math.random() * 200, 196, 120 + Math.random() * 400); this.nextPlate = this.t + 30 + Math.random() * 30; }
     // storm
-    if (this.t > this.nextStorm) { this.lightning = 1; this.nextStorm = this.t + 15 + Math.random() * 20; setTimeout(() => { if (this.active) audio.slam(); }, 600); }
+    if (this.t > this.nextStorm) { this.lightning = 1; this.nextStorm = this.t + 15 + Math.random() * 20; setTimeout(() => { if (this.active) sound.play('thunder'); }, 600); }
     this.lightning = Math.max(0, this.lightning - dt * 2.5);
     if (this.blink > 0) this.blink--;
   }

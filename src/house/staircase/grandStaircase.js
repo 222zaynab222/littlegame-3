@@ -4,38 +4,69 @@ import {BalconyGhost} from './balconyGhost.js';
 import {paintStaircase, PORTRAIT, KITCHEN_DOOR, WINDOWS, CLOCK_X, COAT_X, CANDELABRA_FLAMES} from './staircasePainting.js';
 import {r, flame} from '../paint.js';
 import {glowSprite} from '../../engine/sprites.js';
-import {audio} from '../../core/audio.js';
+import {sound} from '../../core/sound.js';
 
-const STAIRS_UP = [
-  'The stairs moan under your feet.',
-  'Upstairs it is pitch black… and something up there is breathing.',
-  'Not tonight. (The upper floor is still closed.)',
-];
+import {hallwayHeight} from '../../scenes/hallway.js';
+
+// the path up a flight of stairs (side = -1 left, 1 right): foot of the stairs → each tread →
+// along the balcony → the doorway upstairs. Zay gets smaller as she climbs (she goes away from us).
+function stairsPath(side, fromX, fromY){
+  const m = x => side < 0 ? x : 640 - x, sideFace = side < 0 ? 'right' : 'left';
+  return [
+    {x: fromX, y: fromY, h: hallwayHeight(fromY)},
+    {x: m(70), y: 270, h: 90, face: 'back'},
+    {x: m(70), y: 257, h: 86, face: sideFace},
+    {x: m(180), y: 129, h: 56, face: sideFace, step: 18},
+    {x: m(186), y: 121, h: 54, face: sideFace},
+    {x: m(300), y: 121, h: 54, face: sideFace, step: 22},
+    {x: 320, y: 117, h: 52, face: 'back'},
+  ];
+}
 
 // THE GRAND STAIRCASE — the hall between the hallway, the kitchen and (one day) the upper floor.
 export class GrandStaircase extends RoomScene{
   constructor(ctx, canvas, character, hooks){
     super(ctx, canvas, character, hooks, {
       id: 'staircase', name: 'The Grand Staircase', bg: paintStaircase(), scareFace: 'lord',
-      entries: {hallway: 60, kitchen: 320},
+      entries: {hallway: 60, kitchen: 320, landing: 320},
       spots: [
         {id: 'hallway', x: 30, label: '← Back to the hallway', to: 'hallway'},
-        {id: 'stairsL', x: 86, label: 'Climb the stairs', py: 200, lines: STAIRS_UP},
-        {id: 'clock', x: CLOCK_X, label: 'Look at the clock', py: 182, page: 'clock',
-          use: (room, n) => n === 1 ? ['A grandfather clock. It stopped at 11:58.', 'Something is stuck behind the pendulum…'] : ['Tick… No. It still says 11:58.']},
+        {id: 'stairsL', x: 86, label: 'Go upstairs', py: 200, use: room => room.climb(-1)},
+        {id: 'clock', x: CLOCK_X, label: 'Look at the clock', py: 182, boost: 'fire',
+          use: (room, n) => n === 1 ? ['A grandfather clock. It stopped at 11:58.', 'Something is stuck behind the pendulum… a box of matches!'] : ['Tick… No. It still says 11:58.']},
         {id: 'portrait', x: 266, label: 'Look at the portrait', py: PORTRAIT.y, use: (room, n) => room.lookAtPortrait(n)},
         {id: 'kitchen', x: 320, label: 'Go into the kitchen', py: KITCHEN_DOOR.y - 6, to: 'kitchen'},
-        {id: 'coat', x: COAT_X, label: 'Search the coat', py: 186, page: 'coat',
-          use: (room, n) => n === 1 ? ['A long black coat and a top hat. The coat is still warm.', 'There is something in the pocket…'] : ['The coat is cold now. And it hangs on a different hook.']},
-        {id: 'stairsR', x: 556, label: 'Climb the stairs', py: 200,
-          lines: ['You climb three steps. Footsteps upstairs climb three steps too.', 'You go back down. So do they.']},
+        {id: 'coat', x: COAT_X, label: 'Search the coat', py: 186, boost: 'garlic',
+          use: (room, n) => n === 1 ? ['A long black coat and a top hat. The coat is still warm.', 'There is something in the pocket… a clove of garlic?'] : ['The coat is cold now. And it hangs on a different hook.']},
+        {id: 'stairsR', x: 556, label: 'Go upstairs', py: 200, use: room => room.climb(1)},
       ],
     });
     this.chandelier = new Chandelier();
     this.ghost = null; this.nextGhost = 12; this.nextSteps = 20;
   }
 
-  enter(from){ super.enter(from); this.ghost = null; this.nextGhost = 10 + Math.random() * 15; this.nextSteps = 15 + Math.random() * 20; }
+  enter(from){
+    super.enter(from); this.ghost = null; this.nextGhost = 10 + Math.random() * 15; this.nextSteps = 15 + Math.random() * 20;
+    if (from === 'landing') {                        // coming down: the climb, backwards
+      const up = stairsPath(-1, 96, 326), path = up.slice().reverse().map(p => ({x: p.x, y: p.y, h: p.h}));
+      // each point describes the segment that arrives at it: direction faced, step sounds
+      for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1], b = path[i];
+        b.face = b.x < a.x - 1 ? 'left' : b.x > a.x + 1 ? 'right' : 'front';
+        b.step = up[up.length - i].step;
+      }
+      path[path.length - 1].face = 'front';
+      this.fade = .8; this.playPath(path, 150);
+    }
+  }
+
+  // walk up the left (-1) or right (1) flight, then go to the upper floor
+  climb(side){
+    const c = this.character;
+    sound.play('stairsCreak');
+    this.playPath(stairsPath(side, c.x, c.y), 150, () => this.leave('landing'));
+    return null;
+  }
 
   // first look: a portrait. Second look: he is not in it any more…
   lookAtPortrait(n){
@@ -59,7 +90,7 @@ export class GrandStaircase extends RoomScene{
     // footsteps upstairs
     if (this.t > this.nextSteps) {
       this.nextSteps = this.t + 18 + Math.random() * 25;
-      for (let i = 0; i < 4; i++) setTimeout(() => { if (this.active) audio.step(); }, i * 380);
+      for (let i = 0; i < 4; i++) setTimeout(() => { if (this.active) sound.play('footstepsUpstairs'); }, i * 380);
     }
   }
 

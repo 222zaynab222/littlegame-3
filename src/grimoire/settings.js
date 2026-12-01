@@ -1,4 +1,4 @@
-import {audio} from '../core/audio.js';
+import {sound} from '../core/sound.js';
 import {Vehicle} from '../engine/vehicle.js';
 import {BRAIN_KEY} from '../games/race/tracks.js';
 import {house} from '../house/houseState.js';
@@ -10,9 +10,9 @@ const SCARE_LEVELS = ['on', 'soft', 'off'], SCARE_NAMES = {on: 'On', soft: 'Soft
 export const SETTINGS = [
   {
     name: 'Sound', desc: 'The low drone of the house, the creaks, the page flips and the mini-game sounds. (M also works anywhere.)',
-    value: () => audio.isOn() ? 'On' : 'Off',
-    button: () => audio.isOn() ? 'Turn sound off' : 'Turn sound on',
-    act(){ audio.toggle(); },
+    value: () => sound.isOn() ? 'On' : 'Off',
+    button: () => sound.isOn() ? 'Turn sound off' : 'Turn sound on',
+    act(){ sound.toggle(); },
   },
   {
     name: 'Jumpscares', desc: 'In the rooms of the house. On: faces that jump at you. Soft: a little ghost says boo. Off: the house stays creepy, but nothing jumps.',

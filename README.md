@@ -18,12 +18,12 @@ src/
   main.js                  boucle de jeu, écrans, clavier / souris
   core/
     assets.js              chargement des images
-    audio.js               sons générés (Web Audio), M pour couper
+    sound.js               les sons : chaque « moment » du jeu (doorSlam, pageTurn…) → assets/sounds/<moment>.wav, musiques en boucle, M pour couper
     overlays.js            éléments HTML partagés (bulle E, toast, fondu)
   character/
     character.js           Zay : déplacement, poses, dessin avec perspective
     miniZay.js             le personnage choisi en petit dans les mini-jeux
-    characterTypes.js      les personnages jouables (Zay, la Vampire, la Sorcière) et leurs zones visibles
+    characterTypes.js      les 4 amis jouables (Zay, Moo, Zawardo, Manal), descriptions et zones visibles
     spriteCache.js         rognage et réduction propre des sprites
   scenes/
     outside.js             extérieur : intro en bulles, lune, fenêtres, chauves-souris, porte
@@ -48,6 +48,8 @@ src/
     attic/                 The Hungry Attic : serpent fantôme, la Chose, les cafards
       hungryAttic.js · serpentHead.js · serpentSegment.js · ingredient.js · cockroach.js · atticThing.js
     graveyard/             Graveyard Shepherd : guider les âmes jusqu'à la crypte
+    chase/                 The Final Chase : course-poursuite façon Super Mario vers le grenier, les 3 monstres aux trousses
+      finalChase.js · chaseLevel.js · runner.js · chaser.js · frankenChaser.js · witchChaser.js · vampireChaser.js · thrownBoost.js
       graveyardShepherd.js · shepherd.js · lostSoul.js · reaper.js · tombstone.js
     race/                  Race Cars
       raceGame.js          la course : toi contre 3 voitures autonomes, 3 tours
@@ -60,13 +62,26 @@ src/
       driverBrain.js       (généré) cerveau pré-entraîné des pilotes adverses
       carTypes.js          les 4 voitures (stats, couleurs)
       carSprites.js        voitures en pixel art vue de dessus
-  house/                   pièces à explorer (pas des jeux) : objets, pages déchirées, jumpscares
-    houseState.js          réglage des jumpscares + pages trouvées (l'histoire de la maison)
+  house/                   pièces à explorer (pas des jeux) : objets, boosts, jumpscares
+    houseState.js          réglage des jumpscares + boosts trouvés (ail, eau, feu)
+    boostIcons.js          icônes des boosts et inventaire à l'écran
     roomScene.js           base d'une pièce : marche, objets (E), messages, lumières, jumpscares
     jumpScare.js           le visage qui saute à l'écran (ou le petit fantôme en mode doux)
     paint.js               outils de dessin pixel des pièces (papier peint, colonnes, tapis…)
     staircase/             le Grand Escalier : lustre, dame du balcon, portrait, horloge
     kitchen/               la Cuisine : chaudron, bocaux, assiette volante, placard, orage
+    landing/               l'étage : couloir avec les portes des trois monstres, fuite d'eau
+    witch/                 la chambre de la Sorcière : potions, boule de cristal, chouette
+    vampire/               la chambre du Vampire : cercueil, miroir vide, chauves-souris
+    franken/               le labo de Frankenstein : bobines Tesla, table d'opération, poupées
+  story/                   l'histoire
+    storyState.js          chapitre en cours, ami choisi, porte verrouillée
+    comicBook.js           lecteur de BD : cases une par une, bulles, récitatifs, onomatopées
+    comicArt.js            dessins des cases (maison, amis, gros plans, porte, noir…)
+    comics.js              les pages de BD de l'histoire (intro « The Dare », disparition)
+    prologue.js            textes de l'histoire affichés dans le jeu (couloir, porte verrouillée)
+    characterSelect.js     menu « Who are you? » avec portrait et description de chaque ami
+    storyCaption.js        boîte de texte de l'histoire (tapée lettre par lettre)
   grimoire/
     grimoireBook.js        le grimoire HTML (ouverture, pages, sélection)
     games.js               liste des jeux du grimoire
@@ -76,13 +91,19 @@ src/
     menus.js               menus de Race Cars (voiture, circuit)
 assets/
   character/
-    png/                   poses utilisées par le jeu : <perso>_front/back/left/right/waving.png
+    png/                   poses d'origine : <perso>_front/back/left/right/waving.png (+ monstres)
+    game/                  copies allégées des poses des 4 amis, chargées par le jeu
+    expressions/           visages expressifs pour la BD : <ami>_<expression>.png (ex. moo_scared.png)
     jpeg/                  images d'origine (planches, versions JPEG)
   outside/                 image de la mansion
+  sounds/                  sons et musiques générés par tools/make_sounds.py
+  story/                   images de la BD (voiture décapotable rouge, + l'original sur fond blanc)
   tracks/                  les 5 circuits de Race Cars
   cars/                    images d'origine des voitures (vue de côté, non chargées)
   grimoire/                couverture d'origine (TIFF, non chargée par le jeu)
 reference/                 prototype d'origine du couloir fait avec Claude (non chargé par le jeu)
+tools/
+  make_sounds.py           synthétiseur : crée tous les sons du jeu (python3 tools/make_sounds.py)
 docs/                      architecture, bonnes pratiques p5.js, historique (HANDOFF)
 AGENTS.md                  consignes pour les agents IA
 ```
@@ -93,7 +114,7 @@ AGENTS.md                  consignes pour les agents IA
 - extérieur pixel art avec perspective (plus petite près de la porte), entrée par la porte rouge ;
 - couloir avec lumières, portraits, son, et le grimoire sur le pupitre ;
 - grimoire avec 6 jeux jouables (**Race Cars**, **Bat Belfry**, **Lantern Maze**, **Will-o'-Wisp Jar**, **The Hungry Attic**, **Graveyard Shepherd**) et des chambres encore verrouillées ;
-- couloir → à droite le **Grand Escalier** → porte centrale vers la **Cuisine** : objets à examiner (E), 4 pages déchirées du grimoire à trouver, jumpscares (réglables : On / Soft / Off) ;
+- couloir → à droite le **Grand Escalier** → porte centrale vers la **Cuisine**, escaliers (animés) vers **l'étage** et les chambres de la **Sorcière**, du **Vampire** et de **Frankenstein** : objets à examiner (E), boosts à trouver pour la course finale (3 ail contre le Vampire, 3 eau contre la Sorcière, 3 feu contre Frankenstein), jumpscares (réglables : On / Soft / Off) ;
 - grimoire en 3 chapitres : **Games**, **Characters** (choisir de jouer Zay, la Vampire ou la Sorcière ; le jeu commence toujours avec Zay) et **Settings** (son, vue debug, pilote de course) — Tab ou 1 2 3 pour changer de chapitre ;
 - dans les mini-jeux : Entrée pour commencer, P pause, G mode debug (vecteurs, rayons, grille, FPS), R rejouer, Échap retour au grimoire ;
 - choix d'une voiture et d'un circuit, puis course de 3 tours contre trois voitures qui conduisent seules (réseau de neurones entraîné par algorithme génétique) ;

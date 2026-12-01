@@ -8,4 +8,4 @@
     /* Drop a pixel font in your project and put its name first here */
     --font: "Press Start 2P","Pixelify Sans","Silkscreen","Courier New",monospace;
   }
-  #prompt,#toast,#fade,#bookLayer{font-family:var(--font)}
+  #prompt,#toast,#fade,#bookLayer,#selectLayer{font-family:var(--font)}

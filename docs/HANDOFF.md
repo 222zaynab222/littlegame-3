@@ -168,3 +168,147 @@ Tous jouables depuis le grimoire (`src/grimoire/games.js`, `id` → instance dan
 - **Pages déchirées** : 4 pages (horloge, manteau, recette, chaudron) racontent l'histoire des Ashgrave. Le compteur s'affiche dans le grimoire.
 - **Décor** : dessin original en code, dans l'ambiance des images d'inspiration (papier peint violet, or, colonnes, double escalier, tapis rouge), sans les recopier.
 - **À faire** : l'étage (bibliothèque, salon des poupées), la cave, et ce que débloquent les 4 pages.
+
+## 2026-11-30 — L'étage, les chambres des monstres, les boosts
+
+- Les escaliers du Grand Escalier sont animés (`RoomScene.playPath`) : Zay monte marche par marche, rapetisse en s'éloignant, traverse le balcon et passe la porte du haut. On voit l'inverse en redescendant. Quand on change de pièce, l'écran passe au noir (`leave()`).
+- **L'étage** (`house/landing/`) : un couloir avec les portes des trois monstres, chacune dans le style de son occupant, la cage d'escalier qui descend, et une fuite d'eau qui goutte dans un seau (`WaterDrop` est un Vehicle).
+- **Les chambres** :
+  - **Sorcière** (`witch/`) : potions lumineuses, bocal de braises, lit à baldaquin avec son chapeau, boule de cristal (un ami prisonnier dedans, puis le jumpscare de la Sorcière), et sa chouette (`Owl` : Arrive vers le perchoir, s'enfuit vers le lit quand on approche).
+  - **Vampire** (`vampire/`) : miroir sans reflet où une silhouette apparaît parfois, cercueil ouvert (jumpscare au 2e regard), verre de « O négatif », fenêtre gothique, chauves-souris suspendues (`HangingBat` : se pendent, s'envolent en Wander quand on passe dessous, puis reviennent en Arrive).
+  - **Frankenstein** (`franken/`) : bobines Tesla avec arcs électriques, forme qui respire sous un drap (les chaussures d'un ami), levier (jumpscare), cerveaux en bocaux, dînette de poupées qui tournent les yeux vers toi (clin d'œil à une fin).
+- **Les pages déchirées ne sont plus dans les pièces : on y trouve des boosts pour la course finale.** Il y en a 3 de chaque (`house.boosts`), affichés en haut à droite des pièces et dans l'aide du grimoire :
+  - **ail**, contre le Vampire : manteau (escalier), tresse (cuisine), collier de la poupée (labo) ;
+  - **eau**, contre la Sorcière : fenêtre (cuisine), seau (étage), eau bénite (chambre du Vampire) ;
+  - **feu**, contre Frankenstein : allumettes (horloge), chaudron au 2e essai (cuisine), braises (chambre de la Sorcière).
+- 3 nouveaux visages de jumpscare dessinés en pixel (`jumpScare.js`) : sorcière, vampire, Frankenstein.
+- `house.pages` est gardé pour l'histoire : les monstres donneront les pages après leurs jeux.
+- **À faire** :
+  - la course finale « mode Mario » (forme à préciser) qui utilise les boosts ;
+  - la sauvegarde ;
+  - l'histoire (intro, monologues, clés, fins).
+
+## 2026-12-01 — Début de l'histoire : les 4 amis, le prologue, le choix du personnage
+
+- **Les 4 amis jouables** : Zay, Moo, Zawardo, Manal (`character/characterTypes.js`).
+  - La Sorcière et le Vampire ne sont plus jouables : ce sont les monstres de l'histoire.
+  - Le jeu charge des copies allégées des poses (`assets/character/game/`, 2,8 Mo au lieu de 37 Mo ; les originaux restent dans `png/`).
+- **Prologue** (`story/`, `scenes/outside.js`) :
+  1. La voiture des amis (`GetawayCar`, Vehicle + Arrive) se gare, les 4 descendent et se placent.
+  2. Dialogue du défi dans des bulles au-dessus de celui ou celle qui parle (clic gauche). Un clic pendant l'arrivée la passe.
+  3. Ils entrent un par un dans la maison.
+- **Dans le couloir** (`scenes/hallway.js`) :
+  1. La porte claque et les 4 sont là.
+  2. Textes de l'histoire (`StoryCaption`), puis le menu « Who are you? » (`CharacterSelect`, `styles/story.css`) : portrait et description de chaque ami.
+  3. Noir total et cri (selon le réglage des jumpscares), puis il ne reste que l'ami choisi.
+  4. `story.locked` : la porte d'entrée ne s'ouvre plus, et Échap ne fait plus sortir.
+- **Le grimoire** n'a plus l'onglet Characters : il reste Games + Settings.
+- **`serve.py`** est maintenant multi-thread (avant, Chrome n'arrivait pas à charger les ~80 modules d'un coup).
+- **À faire** :
+  - les images de l'intro (voiture, arrivée) et des 4 fins ;
+  - les monologues des monstres après leurs jeux (clé + page) ;
+  - la course finale « mode Mario » ;
+  - la sauvegarde.
+
+## 2026-12-01 — L'histoire en bande dessinée
+
+- **L'intro et les moments clés sont des pages de BD** (`story/comicBook.js`, `styles/comic.css`), et non plus des scènes jouées dans le jeu.
+  - Les cases apparaissent une par une (clic, E ou Entrée), puis la page se tourne.
+  - Chaque case peut avoir : des bulles (normales ou « cri » dentelées), des récitatifs jaunes, des onomatopées (« VROOOM! », « SLAM!! ») avec leur son, et une trame de points.
+  - Polices Bangers / Comic Neue (Google Fonts), avec repli sur des polices locales hors ligne.
+- **Dessins des cases** (`story/comicArt.js`) : dessinés à partir des images du jeu (maison, amis, couloir), à la forme exacte de la case. Une case peut aussi utiliser `{image: 'chemin.png'}` : il suffira d'y mettre les vrais dessins.
+- **Pages** (`story/comics.js`) :
+  - `INTRO_COMIC` : couverture « HAUNTED MANSION #1 — THE DARE », l'arrivée en voiture, le défi, l'entrée, « SLAM!! » ;
+  - `aloneComic(id)` : « CLICK. » → « AAAAAAH! » (le son suit le réglage des jumpscares) → l'ami choisi seul.
+- **Le déroulé** : BD intro → couloir (les 4 amis, 2 lignes de texte) → « Who are you? » → BD de la disparition → la porte est verrouillée, on joue.
+- L'ancien prologue joué dehors a été retiré de `scenes/outside.js`.
+- Le petit bip (`audio.tick`) a été supprimé partout.
+- Pour tester : Chrome sans fenêtre (headless) ne dessine presque plus d'images après 2 s, donc les captures automatiques n'avancent pas dans le jeu. La logique est testée avec JavaScriptCore.
+
+## 2026-12-01 — BD : la décapotable, les expressions
+
+- **La voiture des amis** est la décapotable rouge envoyée par l'utilisatrice (`assets/story/car_convertible.png`). Son fond blanc a été rendu transparent par remplissage depuis les bords ; l'original est dans `car_convertible_original.png`. `getawayCar.js` (voiture dessinée en code) est supprimé.
+- **Case de l'arrivée** : la pelouse et le chemin (bas de l'image de dehors), avec les traits de vitesse, la poussière et le faisceau des phares.
+- **Recadrage** : l'image de dehors fait 736×736 et le jeu l'étire en 640×360. La BD recadre maintenant cette vue étirée (`gameView()`), donc les coordonnées sont celles du jeu.
+- **Expressions peintes sur les visages** (`MOODS` dans `comicArt.js`, positions des yeux et de la bouche mesurées dans `FACES`) :
+  - Moo terrifiée : yeux ronds, sourcils inquiets, bouche en « o », traits bleus de peur, gouttes de sueur, tremblements ;
+  - Zawardo sûr de lui : paupières baissées, sourcil levé, rictus, reflet sur les lunettes ;
+  - Manal : clin d'œil, grand sourire, étincelle ;
+  - Zay : étincelles et traits de mouvement autour du coucou ;
+  - l'ami resté seul est terrifié.
+- **Même taille pour les 4 amis** : Zay est aussi « normalize » (ses poses de profil étaient 12 % plus grandes). Dans la BD et dans le couloir, ils ont tous la même hauteur.
+
+- **Mise à jour : expressions.**
+  - Les expressions peintes par le code sont retirées, à la demande de l'utilisatrice : elle fournira ses propres images.
+  - Une case `closeup` avec `face: 'scared'` (etc.) utilise `assets/character/expressions/<ami>_<expression>.png` dès que le fichier existe, sinon la pose normale. La page de la disparition utilise `<ami>_scared.png`.
+  - Images attendues : `zawardo_smug`, `moo_scared`, `zay_excited`, `manal_wink`, `zay_scared`, `zawardo_scared`, `manal_scared`.
+
+## 2026-12-01 — Sons : remise à zéro
+
+- Tous les sons générés ont été supprimés, à la demande de l'utilisatrice : le bourdon d'ambiance, les grincements, les claquements, les cris, les sons des mini-jeux. `core/audio.js` n'existe plus.
+- Nouveau `core/sound.js` : le jeu appelle `sound.play('<moment>')` à chaque moment qui pourrait faire un son.
+  - Les moments ont un nom clair : `doorSlam`, `pageTurn`, `pickup`, `scare`, `thunder`… La liste complète est dans le fichier.
+  - Pour qu'un moment sonne, il suffit d'ajouter `moment: 'assets/sounds/fichier.mp3'` dans `SOUNDS`. Un moment sans fichier reste muet.
+  - M et grimoire → Settings → Sound coupent tout.
+- Les sons des cases de BD utilisent les mêmes noms (`coverReveal`, `carArrives`, `doorOpen`, `doorSlam`, `lightsOut`, `scare`). Le `scare` suit le réglage des jumpscares.
+
+## 2026-12-01 — Sons générés, fin de partie, corrections BD
+
+- **Sons** : `tools/make_sounds.py` (Python pur, sans numpy) synthétise les 33 effets et 2 musiques en WAV dans `assets/sounds/` (3,9 Mo).
+  - Briques de base : oscillateurs, bruit blanc ou brun, filtres, enveloppes, réverbération de Schroeder.
+  - Musiques en boucle : `musicComic` (boîte à musique, valse en ré mineur) pendant la BD, puis `ambienceHouse` (bourdon, vent, grincements lointains) dans la maison.
+  - `core/sound.js` donne le volume de chaque son, et `sound.music()` gère la boucle, qui démarre au premier clic ou à la première touche (règle des navigateurs).
+  - Pour changer un son : modifier sa fonction, puis `python3 tools/make_sounds.py <nom>`.
+- **Fin des mini-jeux** (`engine/miniGame.js`) : grand « GAME OVER » (ou « YOU WIN! ») avec 2 boutons, RESTART et BACK (souris, ← → + Entrée, R, Échap). `miniGame.click(x, y)` est appelé par le clic du canvas.
+- **Consignes des mini-jeux** : le texte est coupé pour tenir dans un cadre plus large.
+- **BD** :
+  - la voiture est plus grande sur l'allée ;
+  - la 2e case montre les amis au début de l'allée, avec la voiture garée en entier ;
+  - la bulle de Zawardo ne cache plus son visage (il est décalé à droite).
+
+## 2026-12-01 — Les expressions de l'utilisatrice dans la BD
+
+- **7 images reçues en JPEG** (1376×3058), avec le damier « transparent » peint dans l'image (clair sur certaines, noir ou gris foncé sur d'autres). Les originaux sont dans `assets/character/expressions/original/`.
+- **`tools/prepare_expression.py <image>`** : réduit l'image à 760 px de haut, enlève le fond, recadre et écrit `assets/character/expressions/<nom>.png`.
+  - Le fond est enlevé par remplissage depuis les bords, ce qui garde les blancs à l'intérieur du contour (yeux, vêtements).
+  - Le mode clair ou foncé est détecté tout seul. Sur fond foncé, le contour noir est remis.
+- **Utilisées dans la BD** :
+  - `zawardo_smug`, `moo_scared`, `zay_excited`, `manal_playful` dans les gros plans ;
+  - `zay_panicked`, `moo_scared`, `zawardo_scared` sur la page de la disparition (`ALONE_FACE` dans `comics.js`).
+- **Manque** : `manal_scared`. Si Manal est choisie, la page « …Guys? » montre sa pose normale.
+- **Pas encore utilisée** : `moo_excited`.
+- **Correction** : la BD ignore les clics pendant qu'une page charge ses images (avant, un clic rapide pendant un changement de page pouvait provoquer une erreur).
+
+## 2026-12-01 — Les 4 fins (en BD) + onglet Endings
+
+- **`ENDINGS`** (`story/comics.js`) : 4 fins en une page de BD de 4 cases chacune, jouées avec l'ami choisi (Zay par défaut) :
+  - **The Great Escape** : poursuite → les amis ligotés au grenier → départ en voiture à l'aube → un œil rouge à la fenêtre, « THE END… ? » ;
+  - **The Blood Bank** (Vampire) : capture → la machine de la cave (poches, tuyaux, perso pâli par filtre) → « vintage tonight » ;
+  - **Potion Ingredient** (Sorcière) : capture → potion « GLUG GLUG » → « POOF! » chauve-souris humaine → « PLOP! » dans le chaudron ;
+  - **Tea Time Forever** (Frankenstein) : « FRIEND!! » → « BZZZT! » sur la table → poupée sur ses genoux, dînette.
+- **Monstres** : images `png/witch_*`, `vampire_*`, `frankeinstein_*` chargées dans `assets.monsters`.
+- **Nouvelles cases** (`comicArt.js`) : `run`, `grab`, `monster`, `attic`, `dawn`, `houseEye`, `bloodLab`, `potion`, `batForm`, `cauldron`, `labTable`, `teaParty`.
+- **Grimoire, 3e onglet « Endings »** : un bouton « ▶ Watch this ending » par fin, pour les voir sans jouer. La BD s'affiche par-dessus le livre et le livre reste ouvert après.
+- **À faire** : la course finale, qui choisira la fin selon le monstre qui t'attrape (ou l'évasion).
+
+## 2026-12-01 — La course finale (jouable) + fins retouchées
+
+- **The Final Chase** (`games/chase/`, en tête du grimoire) : un jeu de plateforme à défilement horizontal façon Super Mario, dans le couloir de la maison (fond en parallaxe). Le niveau est généré à chaque partie : plancher avec trous, caisses, étagères. Le grenier (trappe lumineuse) est à x = 7200.
+  - `Runner extends Player` : course en steering sur x, saut par impulsion, gravité en force, collisions en boîtes (`ChaseLevel.move`).
+  - Si tu tombes dans un trou, tu repars un peu en arrière (le joueur perd son avance).
+- **Les trois `Chaser`** (des Vehicles). Ils accélèrent quand ils sont loin derrière (élastique), et sont étourdis par leur boost :
+  - **Frankenstein** : Seek au sol, enjambe les trous, casse les caisses (qui le ralentissent). Le feu le fait fuir.
+  - **La Sorcière** : vole en Arrive au-dessus et derrière. Toutes les ~7 s : élan, clignote et crie (l'avertissement), puis pique en Seek. L'eau la renvoie loin.
+  - **La Vampire** : Seek derrière. Toutes les ~8 s : tourbillon de chauves-souris là où elle va apparaître, puis elle se tient DEVANT le joueur (à sauter ou à chasser avec l'ail).
+- **Boosts** : touches 1 ail, 2 eau, 3 feu. `ThrownBoost` (Pursuit) vise le bon monstre. Le jeu donne au moins 1 boost de chaque, pour pouvoir jouer la course seule.
+- **Fin** : « YOU MADE IT! » ou « CAUGHT BY … ! », puis `main.js` (`playChaseEnding`) joue la BD de la fin correspondante (`ENDINGS`), puis retour au grimoire.
+- **Équilibrage**, testé avec des bots sur 30 parties : en courant seulement, ~50 % d'évasions ; en utilisant bien les boosts, ~80 %.
+- **Fins retouchées** :
+  - Évasion : les 4 amis dans la décapotable, avec leurs expressions (`moo_excited` est enfin utilisé) ;
+  - Vampire : bulles déplacées hors de son visage ;
+  - Frankenstein : table vue du dessus (sangles, électrodes), dînette refaite (table ronde, nappe en dentelle, chaises, poupées en porcelaine, Frankenstein à côté qui verse le thé) ;
+  - Sorcière : la potion est dans sa main.
+- **À faire** : débloquer la course finale seulement après les 5 pages du grimoire (pour l'instant, elle est jouable directement pour tester).
+
+- **Mise à jour** : l'onglet « Endings » du grimoire est retiré, à la demande de l'utilisatrice. Les fins ne se voient plus qu'en finissant la course finale.
+  - Il reste un raccourci de test, `index.html?play=<id>` (par ex. `?play=chase`), qui ouvre directement un mini-jeu.

@@ -8,7 +8,7 @@ import {BelfryKey} from './belfryKey.js';
 import {LanternBearer} from './lanternBearer.js';
 import {paintBelfry} from './belfryBackground.js';
 import {text, panel} from '../../ui/draw.js';
-import {audio} from '../../core/audio.js';
+import {sound} from '../../core/sound.js';
 
 const BAT_COUNT = 140;
 const KEY_SPOTS = [[90, 90], [550, 95], [150, 280], [500, 285], [320, 250]];
@@ -40,7 +40,7 @@ export class BatBelfry extends MiniGame{
   }
 
   onKey(k){
-    if (k === ' ' && this.cooldown <= 0) { this.flare = FLARE_STEPS; this.cooldown = FLARE_COOLDOWN; audio.whoosh(); }
+    if (k === ' ' && this.cooldown <= 0) { this.flare = FLARE_STEPS; this.cooldown = FLARE_COOLDOWN; sound.play('specialMove'); }
   }
 
   get light(){ return this.flare > 0 ? FLARE_LIGHT : LIGHT; }
@@ -60,7 +60,7 @@ export class BatBelfry extends MiniGame{
       if (this.shield === 0 && b.biteCooldown === 0 && dx * dx + dy * dy < 10 * 10) {
         b.biteCooldown = 90; this.shield = 30; this.courage -= b.angry ? 9 : 6;
         b.applyForce(dx * .3, dy * .3);
-        if (this.courage > 0) audio.hurt();
+        if (this.courage > 0) sound.play('playerHurt');
       }
     }
 
@@ -68,7 +68,7 @@ export class BatBelfry extends MiniGame{
       if (k.collected) continue;
       const dx = k.x - p.x, dy = k.y - (p.y - 10);
       if (dx * dx + dy * dy < 16 * 16) {
-        k.collected = true; this.collected++; audio.chime();
+        k.collected = true; this.collected++; sound.play('pickup');
         this.popup(k.x, k.y - 8, `clé ${this.collected}/5`, '#ffe28a');
       }
     }

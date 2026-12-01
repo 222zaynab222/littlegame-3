@@ -14,8 +14,15 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store, must-revalidate')
         super().end_headers()
 
-socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(('', PORT), NoCache) as httpd:
+# The game is made of ~80 small JS modules that the browser requests all at once:
+# answer them in parallel (threads) with a long queue, otherwise some requests are
+# refused and the game never starts.
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+    request_queue_size = 128
+
+with Server(('', PORT), NoCache) as httpd:
     print(f'Haunted Mansion GP → http://localhost:{PORT}  (Ctrl+C to stop)')
     webbrowser.open(f'http://localhost:{PORT}')
     httpd.serve_forever()

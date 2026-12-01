@@ -1,0 +1,59 @@
+/* ============ STORY: comic book pages ============ */
+#comicLayer{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:#120c16;cursor:pointer}
+#comicLayer[hidden]{display:none}
+.comic-page{--gap:clamp(5px,1vw,10px);width:min(96vw,calc((100vh - 50px) * 16 / 9));aspect-ratio:16/9;
+  background:#f6efdc;padding:var(--gap);display:grid;gap:var(--gap);box-shadow:0 0 0 4px #0c0810,0 10px 40px rgba(0,0,0,.6);
+  transition:transform .35s ease,opacity .35s ease;transform-origin:left center}
+.comic-page.turning{transform:perspective(1400px) rotateY(-75deg);opacity:0;transition:none}
+.l-cover{grid-template:"a" 1fr/1fr}
+.l-one{grid-template:"a" 1fr/1fr}
+.l-wide2{grid-template:"a a" 1.15fr "b c" 1fr/1fr 1fr}
+.l-four{grid-template:"a b" 1fr "c d" 1fr/1fr 1fr}
+.l-three{grid-template:"a b c" 1fr/1fr 1fr 1fr}
+.panel.p0{grid-area:a}.panel.p1{grid-area:b}.panel.p2{grid-area:c}.panel.p3{grid-area:d}
+
+/* a panel: thick black border, art, halftone dots on top */
+.panel{position:relative;overflow:hidden;border:3px solid #0c0810;background:#0c0810;opacity:0;transform:scale(.96);
+  transition:opacity .3s ease,transform .3s cubic-bezier(.2,1.4,.4,1)}
+.panel.shown{opacity:1;transform:none}
+.panel .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.panel::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.22;
+  background:radial-gradient(circle,#000 28%,transparent 32%) 0 0/5px 5px}
+
+/* yellow caption boxes (narration) */
+.caption{position:absolute;left:0;top:0;max-width:72%;background:#ffe27a;color:#1a1020;border:0 solid #0c0810;border-width:0 3px 3px 0;
+  padding:.4em .7em;font:700 clamp(8px,1.25vw,15px)/1.25 "Comic Neue","Comic Sans MS","Chalkboard SE",cursive;text-transform:uppercase;z-index:2}
+.caption.end{left:auto;top:auto;right:0;bottom:0;border-width:3px 0 0 3px}
+
+/* speech balloons */
+.balloon{position:absolute;z-index:3;background:#fff;color:#111;border:2.5px solid #0c0810;border-radius:50%/45%;
+  padding:.65em 1em;font:700 clamp(8px,1.2vw,14px)/1.2 "Comic Neue","Comic Sans MS","Chalkboard SE",cursive;text-transform:uppercase;text-align:center;
+  opacity:0;transform:scale(.6);transition:opacity .25s ease .25s,transform .25s cubic-bezier(.2,1.6,.4,1) .25s}
+.panel.shown .balloon{opacity:1;transform:none}
+.balloon i{display:block;font-style:normal;font-size:.75em;color:#9b1c2c;letter-spacing:1px}
+.balloon::after{content:"";position:absolute;width:18px;height:18px;background:#fff;border:2.5px solid #0c0810;border-top:0;border-left:0;
+  clip-path:polygon(0 0,100% 0,100% 100%);}
+.balloon.tail-bl::after{left:18%;bottom:-11px;transform:rotate(45deg) skew(10deg,10deg)}
+.balloon.tail-br::after{right:18%;bottom:-11px;transform:rotate(45deg) skew(-10deg,-10deg)}
+.balloon.tail-tl::after{left:18%;top:-11px;transform:rotate(225deg)}
+.balloon.tail-tr::after{right:18%;top:-11px;transform:rotate(225deg)}
+.balloon.shout{border-radius:6px;border-width:3px;background:#fff;
+  clip-path:polygon(0 12%,8% 0,20% 10%,32% 0,46% 9%,60% 0,74% 10%,88% 0,100% 12%,94% 30%,100% 50%,94% 70%,100% 88%,88% 100%,74% 90%,60% 100%,46% 91%,32% 100%,20% 90%,8% 100%,0 88%,6% 70%,0 50%,6% 30%);
+  padding:1.2em 1.4em}
+.balloon.shout::after{display:none}
+
+/* sound effects */
+.sfx{position:absolute;z-index:4;font-family:"Bangers","Impact","Haettenschweiler",sans-serif;letter-spacing:2px;line-height:1;
+  -webkit-text-stroke:2px #0c0810;paint-order:stroke fill;text-shadow:3px 3px 0 #0c0810;
+  font-size:3em;opacity:0;transition:opacity .2s ease .15s,scale .3s cubic-bezier(.2,1.8,.4,1) .15s;scale:.4}
+.panel.shown .sfx{opacity:1;scale:1}
+.comic-page{font-size:clamp(9px,1.4vw,18px)}
+
+/* cover */
+.cover-title{position:absolute;left:4%;top:5%;z-index:3;display:flex;flex-direction:column;gap:.2em}
+.cover-title b{font:400 clamp(28px,7vw,96px)/0.9 "Bangers","Impact",sans-serif;color:#ffd23a;letter-spacing:3px;-webkit-text-stroke:3px #0c0810;paint-order:stroke fill;text-shadow:6px 6px 0 #9b1c2c}
+.cover-title span{font:400 clamp(12px,2.4vw,32px) "Bangers","Impact",sans-serif;color:#fff;letter-spacing:3px;-webkit-text-stroke:2px #0c0810;paint-order:stroke fill}
+.cover-badge{position:absolute;right:4%;bottom:6%;z-index:3;background:#9b1c2c;color:#fff;padding:.6em 1em;transform:rotate(-6deg);
+  font:400 clamp(10px,1.8vw,22px) "Bangers","Impact",sans-serif;letter-spacing:2px;border:3px solid #0c0810}
+.comic-hint{color:#8d7f96;font:10px monospace;letter-spacing:1px;text-transform:uppercase}

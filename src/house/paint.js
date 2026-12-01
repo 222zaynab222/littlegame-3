@@ -13,15 +13,24 @@ export function canvasWithSeed(seed){
   return {c, g: c.getContext('2d'), R: mulberry(seed)};
 }
 
-// purple damask wallpaper with gold stripes (the mood of the first reference picture)
-export function purpleWallpaper(g, R, x0, y0, w, h){
-  r(g, x0, y0, w, h, '#3a1f4a');
-  for (let x = x0; x < x0 + w; x += 24) { r(g, x + 10, y0, 4, h, '#42244f'); r(g, x + 10, y0, 1, h, '#4b2a5a'); }
+// damask wallpaper with stripes (purple by default, the mood of the first reference picture)
+export const PURPLE_PAPER = {base: '#3a1f4a', stripe: '#42244f', stripeHi: '#4b2a5a', motif: '#5a3570', motif2: '#4e2d62', speck: ['#341b42', '#43254f']};
+export const RED_PAPER = {base: '#3a0e16', stripe: '#46121c', stripeHi: '#521622', motif: '#6a1a28', motif2: '#5a1622', speck: ['#300a12', '#48121c']};
+export function purpleWallpaper(g, R, x0, y0, w, h, p = PURPLE_PAPER){
+  r(g, x0, y0, w, h, p.base);
+  for (let x = x0; x < x0 + w; x += 24) { r(g, x + 10, y0, 4, h, p.stripe); r(g, x + 10, y0, 1, h, p.stripeHi); }
   for (let y = y0 + 8, row = 0; y < y0 + h - 6; y += 18, row++)
     for (let x = x0 + (row % 2) * 12 + 4; x < x0 + w - 4; x += 24) {
-      r(g, x + 2, y, 1, 1, '#5a3570'); r(g, x + 1, y + 1, 3, 1, '#5a3570'); r(g, x, y + 2, 5, 1, '#4e2d62'); r(g, x + 1, y + 3, 3, 1, '#5a3570'); r(g, x + 2, y + 4, 1, 2, '#4e2d62');
+      r(g, x + 2, y, 1, 1, p.motif); r(g, x + 1, y + 1, 3, 1, p.motif); r(g, x, y + 2, 5, 1, p.motif2); r(g, x + 1, y + 3, 3, 1, p.motif); r(g, x + 2, y + 4, 1, 2, p.motif2);
     }
-  for (let i = 0; i < w * h / 60; i++) r(g, x0 + R() * w, y0 + R() * h, 1, 1, R() < .5 ? '#341b42' : '#43254f');
+  for (let i = 0; i < w * h / 60; i++) r(g, x0 + R() * w, y0 + R() * h, 1, 1, R() < .5 ? p.speck[0] : p.speck[1]);
+}
+
+// a plain wooden door on the left wall of a bedroom (the way back to the corridor)
+export function sideDoor(g, x = 10, y = 110, w = 54, color = '#4a2a1a'){
+  r(g, x - 5, y - 6, w + 10, 264 - y + 6, '#1e120c'); r(g, x, y, w, 264 - y, color);
+  for (const [py, ph] of [[y + 10, 54], [y + 74, 70]]) { r(g, x + 7, py, w - 14, ph, 'rgba(0,0,0,.18)'); r(g, x + 7, py, w - 14, 1, 'rgba(0,0,0,.3)'); r(g, x + 7, py + ph - 1, w - 14, 1, 'rgba(255,255,255,.08)'); }
+  r(g, x + w - 10, y + 72, 4, 4, GOLD);
 }
 
 // dark wood panelling with sunken panels

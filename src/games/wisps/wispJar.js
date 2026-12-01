@@ -5,7 +5,7 @@ import {Vehicle} from '../../engine/vehicle.js';
 import {Wisp, WISP_KINDS} from './wisp.js';
 import {JarCarrier} from './jarCarrier.js';
 import {text, panel} from '../../ui/draw.js';
-import {audio} from '../../core/audio.js';
+import {sound} from '../../core/sound.js';
 
 const TIME = 60, GOAL = 20;
 const MIX = [['common', 20], ['shy', 9], ['gold', 3]];
@@ -40,7 +40,7 @@ export class WispJar extends MiniGame{
     this.points = 0; this.caught = 0;
   }
 
-  onKey(k){ if (k === ' ' && this.player.startDash()) audio.whoosh(); }
+  onKey(k){ if (k === ' ' && this.player.startDash()) sound.play('specialMove'); }
 
   step(keys){
     const p = this.player;
@@ -55,7 +55,7 @@ export class WispJar extends MiniGame{
       if (dx * dx + dy * dy < 14 * 14) {
         w.catchBy(); this.free.splice(i, 1);
         this.points += w.k.points; this.caught++;
-        audio.chime(); this.popup(w.x, w.y - 6, '+' + w.k.points, w.k.core);
+        sound.play('pickup'); this.popup(w.x, w.y - 6, '+' + w.k.points, w.k.core);
       }
     }
     if (this.points >= GOAL) this.finish(true, `${this.points} points en ${Math.round(this.time)} s — ${this.caught} feux follets dans le bocal.`);
