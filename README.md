@@ -1,121 +1,151 @@
-# littlegame:3
+# Haunted Mansion — #1: The Dare
 
-## Haunted Mansion GP
+*A pixel-art horror adventure about four friends, one dare, and a house that does not let you go.*
 
-Lancer : ouvrir `index.html` (aperçu VS Code ou navigateur), ou `python3 serve.py` pour un serveur local sans cache (http://localhost:8000). Après un changement du code, recharger avec Cmd+Shift+R.
+---
 
-## Organisation des fichiers
+## The story
+
+### The dare
+**Zay, Moo, Zawardo and Manal** are a group of friends. One Friday night, on a dare, they decide to venture into the haunted house at the end of a road nobody takes: the old Ashgrave mansion.
+
+They arrive together in a little red convertible and park in front of the driveway. The house is dark except for a few windows that glow as if someone were still living inside. Standing at the start of the driveway, the four friends look up at it and have a short talk before going in:
+- Manal wonders if this is really the house nobody ever comes back from.
+- Zawardo laughs it off: ghosts aren't real, ten minutes inside, one photo on the stairs, and they leave.
+- Moo has heard that a witch, a vampire *and* Frankenstein live in there.
+- Zay waves hello to the house.
+
+Then, one by one, they step inside…
+
+### The door slams shut
+…and the front door **slams shut behind them**. It won't open again. The house will not let them out **until they finish its games**.
+
+Then the lights go out. There is a scream in the dark. When the lights come back, **only one of the friends is left**, the one you choose to play. The three others have **disappeared**.
+
+**Your mission: find them.**
+
+### The masters of the house
+The mansion is controlled by **three monsters with a strong lineage**:
+
+- **The Witch**, who rides her broom with her snowy owl. Her bedroom is full of glowing potions, herbs and a crystal ball where you might catch a glimpse of one of your friends.
+- **The Vampire**, who sleeps in a coffin lined with red velvet, has no reflection in her own mirror, and keeps a glass of something red that is definitely not wine.
+- **Frankenstein**, whose laboratory crackles with lightning. Something breathes under the sheet on his operating table, and a little tea party of dolls waits in the corner with one empty chair.
+
+### The games and the grimoire
+On a lectern in the entrance hallway lies a **grimoire**: a book of games. **Each monster has its own games**, designed for them.
+
+Every time you complete one of a monster's games, you have a **monologue with the creature**, which gives you **a key**. And each time you are done with a character, you receive **a torn page of the grimoire**, which **adds itself to the book automatically** the moment you receive it.
+
+You have to **complete the five games** to unlock the **full potential of the grimoire**. Expect **plot twists** along the way: nothing in this house is quite what it seems.
+
+While you explore the house (the hallway, the grand staircase, the kitchen, the upstairs corridor and the three monsters' bedrooms), you can also find **boosts**, one kind against each monster:
+- **garlic** against the Vampire;
+- **water** against the Witch;
+- **fire** against Frankenstein.
+
+You will need them.
+
+### The final chase
+Once you have collected **all the missing pages of the grimoire**, one last game opens: the way to your friends. It is a **chase**. All three monsters come after you at once, and you have to run through the house to escape them.
+
+There are **four endings**:
+
+- **The escape.** You manage to escape. You find your friends in the **attic**, quickly **save them**, and the four of you get out of the house together.
+- **Caught by the Vampire.** You become **her blood bank**. She hangs you up to a **blood extraction machine** and you are slowly **drained of your blood**.
+- **Caught by the Witch.** She makes you **drink a potion** that turns you into a **human bat**, then **throws you into her cauldron**: you are the missing ingredient of her potion recipe.
+- **Caught by Frankenstein.** He makes you **his human puppet**. He **experiments on you** and turns you into a **human doll**. Now you sit on his lap, impassive and perfectly still, drinking **fake tea** at his **fake doll-house tea table** with the other dolls.
+
+The beginning and the endings of the story are told like a **comic book**: panels that appear one by one, speech balloons, captions and big sound effects.
+
+---
+
+## The four friends
+At the start, you choose who you are. Only that friend will still be there when the lights come back.
+
+| | |
+|---|---|
+| **Zay** | Organised the whole trip. Brave, curious, always the first to say yes to a dare. |
+| **Moo** | Bunny ears, sunshine hoodie and the loudest scream of the group. Scared of everything… but never stays behind. |
+| **Zawardo** | The skeptic. Keeps saying "ghosts aren't real"… usually while hiding behind someone. |
+| **Manal** | Calm, cool and sharp-eyed. If something is hidden in this house, Manal will find it. |
+
+---
+
+## How to play
+
+**Start the game:** in the project folder, run
 
 ```
-index.html                 point d'entrée : charge les styles et lance src/main.js
-serve.py                   serveur local sans cache pour lancer le jeu
-styles/
-  base.css                 page, canvas, contrôles tactiles
-  theme.css                couleurs, coins crantés et police (couloir + grimoire)
-  hallway.css              bulle « E », fondu d'arrivée, message toast
-  grimoire.css             le livre (couverture, pages, liste, détail)
+python3 serve.py
+```
+
+and open **http://localhost:8000** (it opens by itself). After changing the code, reload with Cmd+Shift+R.
+
+**Controls**
+| | |
+|---|---|
+| Walk | Arrows, WASD or ZQSD |
+| Interact (doors, objects, the grimoire) | E, or click |
+| Next panel / next line | Click, E or Enter |
+| Back | Esc |
+| Sound on/off | M |
+| In the mini-games | Enter to start · P pause · R restart · G debug view |
+| In the final chase | ← → run · ↑ / Space jump · 1 garlic · 2 water · 3 fire |
+
+In the grimoire's **Settings** you can turn the sound off and choose how scary the house is: **Jumpscares On / Soft / Off**.
+
+---
+
+## What is in the game today
+
+- **The comic intro**: the arrival in the red convertible, the dare, the door slamming shut.
+- **"Who are you?"**: choose your friend. Then the lights go out and the others vanish.
+- **The house to explore**:
+  - the hallway with the grimoire, the grand staircase and the kitchen;
+  - animated stairs up to the corridor of the **Witch's**, the **Vampire's** and **Frankenstein's** bedrooms;
+  - objects to examine, boosts to find, jumpscares.
+- **The grimoire's games**: Race Cars (rivals that taught themselves to drive), Bat Belfry, Lantern Maze, Will-o'-Wisp Jar, The Hungry Attic, Graveyard Shepherd.
+- **The Final Chase**: a side-scrolling run to the attic with the three monsters on your heels, each chasing you in its own way. It leads to one of the **four comic endings**.
+- **Sounds and music**: a music box for the comic, a creaking ambience for the house, and effects for every door, scare and game.
+
+**Still to come**:
+- the monsters' monologues, keys and torn pages after each game;
+- unlocking the final chase only once the grimoire is complete;
+- the plot twists;
+- saving your progress.
+
+---
+
+## For developers
+
+Plain JavaScript (ES modules) on a 640×360 canvas, no framework. Everything that moves is a `Vehicle` driven by Craig Reynolds' *steering behaviors* (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/P5JS_BEST_PRACTICES.md](docs/P5JS_BEST_PRACTICES.md)). The development history is in [docs/HANDOFF.md](docs/HANDOFF.md).
+
+```
+index.html                 entry point: styles + src/main.js
+serve.py                   local server (no cache, parallel requests)
+styles/                    page, theme, hallway overlays, grimoire, story menu, comic pages
 src/
-  main.js                  boucle de jeu, écrans, clavier / souris
-  core/
-    assets.js              chargement des images
-    sound.js               les sons : chaque « moment » du jeu (doorSlam, pageTurn…) → assets/sounds/<moment>.wav, musiques en boucle, M pour couper
-    overlays.js            éléments HTML partagés (bulle E, toast, fondu)
-  character/
-    character.js           Zay : déplacement, poses, dessin avec perspective
-    miniZay.js             le personnage choisi en petit dans les mini-jeux
-    characterTypes.js      les 4 amis jouables (Zay, Moo, Zawardo, Manal), descriptions et zones visibles
-    spriteCache.js         rognage et réduction propre des sprites
-  scenes/
-    outside.js             extérieur : intro en bulles, lune, fenêtres, chauves-souris, porte
-    hallway.js             couloir : lumières, yeux des portraits, pupitre, interaction
-    hallwayRoom.js         décor statique du couloir (dessiné une seule fois)
-  engine/
-    vehicle.js             classe de base Vehicle (Craig Reynolds) + tous les steering behaviors
-    neuralNetwork.js       petit réseau de neurones pour la neuro-évolution
-    miniGame.js            base des mini-jeux : pas fixe, intro, pause, fin, debug (G), FPS
-    player.js              Vehicle contrôlé au clavier (flèches / WASD / ZQSD)
-    spatialGrid.js         grille spatiale pour trouver les voisins sans O(n²)
-    floatingText.js        score animé (« +1 »)
-    sprites.js             lueurs pré-rendues, canvas hors écran
-    darkness.js            couche d'obscurité avec trous de lumière
-  games/
-    belfry/                Bat Belfry : 140 chauves-souris en boids gardent 5 clés
-      batBelfry.js · bat.js · belfryKey.js · lanternBearer.js · belfryBackground.js
-    maze/                  Lantern Maze : labyrinthe sombre, fantômes sur flow fields
-      lanternMaze.js · mazeMap.js · ghost.js · mazeWalker.js · oilFlask.js
-    wisps/                 Will-o'-Wisp Jar : attraper des feux follets qui esquivent
-      wispJar.js · wisp.js · jarCarrier.js
-    attic/                 The Hungry Attic : serpent fantôme, la Chose, les cafards
-      hungryAttic.js · serpentHead.js · serpentSegment.js · ingredient.js · cockroach.js · atticThing.js
-    graveyard/             Graveyard Shepherd : guider les âmes jusqu'à la crypte
-    chase/                 The Final Chase : course-poursuite façon Super Mario vers le grenier, les 3 monstres aux trousses
-      finalChase.js · chaseLevel.js · runner.js · chaser.js · frankenChaser.js · witchChaser.js · vampireChaser.js · thrownBoost.js
-      graveyardShepherd.js · shepherd.js · lostSoul.js · reaper.js · tombstone.js
-    race/                  Race Cars
-      raceGame.js          la course : toi contre 3 voitures autonomes, 3 tours
-      trainerScene.js      le Garage : regarder une population apprendre à conduire
-      population.js        algorithme génétique (sélection, croisement, mutation)
-      car.js               voiture vue de dessus (physique, capteurs, pilotes)
-      trackMap.js          lecture d'une piste : route / vibreurs / sable, ligne d'arrivée, progression
-      tracks.js            liste des circuits + choix du cerveau des pilotes
-      trackData.js         (généré) route / vibreurs / sable et ligne d'arrivée de chaque circuit
-      driverBrain.js       (généré) cerveau pré-entraîné des pilotes adverses
-      carTypes.js          les 4 voitures (stats, couleurs)
-      carSprites.js        voitures en pixel art vue de dessus
-  house/                   pièces à explorer (pas des jeux) : objets, boosts, jumpscares
-    houseState.js          réglage des jumpscares + boosts trouvés (ail, eau, feu)
-    boostIcons.js          icônes des boosts et inventaire à l'écran
-    roomScene.js           base d'une pièce : marche, objets (E), messages, lumières, jumpscares
-    jumpScare.js           le visage qui saute à l'écran (ou le petit fantôme en mode doux)
-    paint.js               outils de dessin pixel des pièces (papier peint, colonnes, tapis…)
-    staircase/             le Grand Escalier : lustre, dame du balcon, portrait, horloge
-    kitchen/               la Cuisine : chaudron, bocaux, assiette volante, placard, orage
-    landing/               l'étage : couloir avec les portes des trois monstres, fuite d'eau
-    witch/                 la chambre de la Sorcière : potions, boule de cristal, chouette
-    vampire/               la chambre du Vampire : cercueil, miroir vide, chauves-souris
-    franken/               le labo de Frankenstein : bobines Tesla, table d'opération, poupées
-  story/                   l'histoire
-    storyState.js          chapitre en cours, ami choisi, porte verrouillée
-    comicBook.js           lecteur de BD : cases une par une, bulles, récitatifs, onomatopées
-    comicArt.js            dessins des cases (maison, amis, gros plans, porte, noir…)
-    comics.js              les pages de BD de l'histoire (intro « The Dare », disparition)
-    prologue.js            textes de l'histoire affichés dans le jeu (couloir, porte verrouillée)
-    characterSelect.js     menu « Who are you? » avec portrait et description de chaque ami
-    storyCaption.js        boîte de texte de l'histoire (tapée lettre par lettre)
-  grimoire/
-    grimoireBook.js        le grimoire HTML (ouverture, pages, sélection)
-    games.js               liste des jeux du grimoire
-    settings.js            réglages du grimoire (son, vue debug, pilote de course)
-  ui/
-    draw.js                petits outils de dessin (texte, panneaux, cartes)
-    menus.js               menus de Race Cars (voiture, circuit)
+  main.js                  game loop, screens, keyboard / mouse
+  core/                    assets loading, sounds (sound.js), shared overlays
+  character/               the friends: movement, poses, perspective, list of the four friends
+  scenes/                  outside and the entrance hallway
+  house/                   rooms to explore (staircase, kitchen, upstairs, the three bedrooms),
+                           boosts, jumpscares
+  story/                   story state, comic book player and pages (intro + 4 endings),
+                           "Who are you?" menu, story captions
+  grimoire/                the grimoire book, its list of games, its settings
+  engine/                  Vehicle + steering behaviors, mini-game base, spatial grid, neural network
+  games/                   race (Race Cars + the Garage), belfry, maze, wisps, attic, graveyard,
+                           chase (The Final Chase)
+  ui/                      small drawing helpers and the Race Cars menus
 assets/
-  character/
-    png/                   poses d'origine : <perso>_front/back/left/right/waving.png (+ monstres)
-    game/                  copies allégées des poses des 4 amis, chargées par le jeu
-    expressions/           visages expressifs pour la BD : <ami>_<expression>.png (ex. moo_scared.png)
-    jpeg/                  images d'origine (planches, versions JPEG)
-  outside/                 image de la mansion
-  sounds/                  sons et musiques générés par tools/make_sounds.py
-  story/                   images de la BD (voiture décapotable rouge, + l'original sur fond blanc)
-  tracks/                  les 5 circuits de Race Cars
-  cars/                    images d'origine des voitures (vue de côté, non chargées)
-  grimoire/                couverture d'origine (TIFF, non chargée par le jeu)
-reference/                 prototype d'origine du couloir fait avec Claude (non chargé par le jeu)
+  character/               the friends' and monsters' pictures (png/ originals, game/ light copies,
+                           expressions/ comic faces)
+  outside/ tracks/ story/  the mansion, the race tracks, the comic's car
+  sounds/                  generated sounds and music
 tools/
-  make_sounds.py           synthétiseur : crée tous les sons du jeu (python3 tools/make_sounds.py)
-docs/                      architecture, bonnes pratiques p5.js, historique (HANDOFF)
-AGENTS.md                  consignes pour les agents IA
+  make_sounds.py           generates every sound:  python3 tools/make_sounds.py
+  prepare_expression.py    turns a character picture into a clean transparent PNG
+reference/                 the original hallway prototype (not loaded by the game)
+docs/                      architecture, p5.js best practices, development history
 ```
-
-## Boucle actuelle
-
-- intro : Zay dit bonjour dans des bulles (clic gauche pour continuer) ;
-- extérieur pixel art avec perspective (plus petite près de la porte), entrée par la porte rouge ;
-- couloir avec lumières, portraits, son, et le grimoire sur le pupitre ;
-- grimoire avec 6 jeux jouables (**Race Cars**, **Bat Belfry**, **Lantern Maze**, **Will-o'-Wisp Jar**, **The Hungry Attic**, **Graveyard Shepherd**) et des chambres encore verrouillées ;
-- couloir → à droite le **Grand Escalier** → porte centrale vers la **Cuisine**, escaliers (animés) vers **l'étage** et les chambres de la **Sorcière**, du **Vampire** et de **Frankenstein** : objets à examiner (E), boosts à trouver pour la course finale (3 ail contre le Vampire, 3 eau contre la Sorcière, 3 feu contre Frankenstein), jumpscares (réglables : On / Soft / Off) ;
-- grimoire en 3 chapitres : **Games**, **Characters** (choisir de jouer Zay, la Vampire ou la Sorcière ; le jeu commence toujours avec Zay) et **Settings** (son, vue debug, pilote de course) — Tab ou 1 2 3 pour changer de chapitre ;
-- dans les mini-jeux : Entrée pour commencer, P pause, G mode debug (vecteurs, rayons, grille, FPS), R rejouer, Échap retour au grimoire ;
-- choix d'une voiture et d'un circuit, puis course de 3 tours contre trois voitures qui conduisent seules (réseau de neurones entraîné par algorithme génétique) ;
-- le Garage (touche T sur l'écran des circuits) : une population de voitures apprend à conduire en direct ; S pour que les rivaux utilisent ce nouveau pilote.
