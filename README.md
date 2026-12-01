@@ -2,6 +2,8 @@
 
 *A pixel-art horror adventure about four friends, one dare, and a house that does not let you go.*
 
+**▶ Play online: https://222zaynab222.github.io/littlegame-3/**
+
 ---
 
 ## The story
@@ -73,7 +75,9 @@ At the start, you choose who you are. Only that friend will still be there when 
 
 ## How to play
 
-**Start the game:** in the project folder, run
+**Play online:** https://222zaynab222.github.io/littlegame-3/ (hosted with GitHub Pages).
+
+**Or start it on your computer:** in the project folder, run
 
 ```
 python3 serve.py
