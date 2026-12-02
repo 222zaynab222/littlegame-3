@@ -85,7 +85,7 @@ export class GrimoireBook{
   }
   showSpread(){
     this.layer.hidden = false; this.cover.hidden = true; this.spread.hidden = false; this.mode = "book";
-    this.hint.textContent = `Tab or 1 2 — chapter  ·  ↑↓ choose  ·  ←→ turn page  ·  Enter select  ·  Esc close  ·  games won ${gamesWon()}/${STORY_GAMES.length}  ·  boosts: garlic ×${house.boosts.garlic} · water ×${house.boosts.water} · fire ×${house.boosts.fire}`;
+    this.hint.textContent = `Tab or 1 2 — chapter  ·  ↑↓ choose  ·  ←→ turn page  ·  Enter select  ·  Esc close  ·  games won ${gamesWon()}/${STORY_GAMES.length}  ·  potions: garlic ×${house.boosts.garlic} · water ×${house.boosts.water} · fire ×${house.boosts.fire}`;
     this.render();
   }
   hide(){ this.layer.hidden = true; this.mode = "closed"; }

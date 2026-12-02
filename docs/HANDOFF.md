@@ -339,3 +339,8 @@ Tous jouables depuis le grimoire (`src/grimoire/games.js`, `id` → instance dan
   - The race ends when the player OR all rivals have finished 3 laps (raceGame.update). Race texts translated to English.
 - Lantern Maze: the lantern flickers under 15 oil and goes OUT at 0 (`light` = 0, only a faint 9 px glow around you, lightsOut sound, message); a flask relights it. Texts in English.
 - Hungry Attic: the wish bubble is 40×36 with the food drawn ×2, kept inside the screen (flips left near the right edge); the food on the bottom line is ×2 too. Texts in English.
+
+## 2026-12-02 — Potions, the user's new pictures, README games guide
+- Boosts are now potions: the user's potion picture → assets/boosts/potion_{garlic,water,fire}.png (32×32 art grid sampled, white background removed, the red liquid recoloured: yellow garlic / blue water / orange fire; cork and glass unchanged). boostIcons.js `drawBoostIcon(ctx, kind, x, y, h = 14)` draws them (preloaded; the old pixel icons stay as fallback). Thrown potions spin (thrownBoost.js, h 22). BOOSTS names: "Garlic potion", "Water potion", "Fire potion", colours match the liquids.
+- The user replaced some pictures (expressions, car_convertible, manal_front, zawardo_front). manal_front.png is now 1376×3056 (4× the others): its crop box in characterTypes.js is in that picture's pixels (normalize keeps the same height). zawardo_front crop re-measured.
+- Race tracks have English names. README: new section "The games of the grimoire" (page I: the 5 games in order + the Final Chase lock; page II: Race Cars + coming soon).

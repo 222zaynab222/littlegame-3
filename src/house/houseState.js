@@ -12,11 +12,11 @@ export const house = {
 
 export const SCARE_COOLDOWN = 60;   // seconds between two random jumpscares
 
-// The three boosts for the final chase: one against each monster.
+// The three boosts for the final chase: potions, one against each monster (icons: boostIcons.js).
 export const BOOSTS = {
-  garlic: {name: 'Garlic',  against: 'the Vampire',     color: '#efe6c8', rgb: '240,230,200'},
-  water:  {name: 'Water',   against: 'the Witch',       color: '#6ab0ff', rgb: '110,170,255'},
-  fire:   {name: 'Fire',    against: 'Frankenstein',    color: '#ff9a3a', rgb: '255,150,60'},
+  garlic: {name: 'Garlic potion', against: 'the Vampire',  color: '#f2d64a', rgb: '242,214,74'},
+  water:  {name: 'Water potion',  against: 'the Witch',    color: '#4a9cff', rgb: '74,156,255'},
+  fire:   {name: 'Fire potion',   against: 'Frankenstein', color: '#ff7a1c', rgb: '255,122,28'},
 };
 export const BOOSTS_PER_KIND = 3;     // hidden in the rooms: 3 of each
 

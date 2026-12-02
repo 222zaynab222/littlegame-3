@@ -5,11 +5,11 @@ import {NeuralNetwork} from '../../engine/neuralNetwork.js';
 
 // The five circuits. hint = rough racing direction at the finish line (used when trackData.js is regenerated).
 export const TRACKS = [
-  {name:'Cour de la crypte', hint:{x:1, y:0}},
-  {name:'Boucle des marais', hint:{x:1, y:0}},
-  {name:'Ponts fantômes',    hint:{x:1, y:0}},
-  {name:'Manoir interdit',   hint:{x:0, y:1}},
-  {name:'Le cauchemar',      hint:{x:1, y:0}},
+  {name:'Crypt Courtyard', hint:{x:1, y:0}},
+  {name:'Swamp Loop', hint:{x:1, y:0}},
+  {name:'Ghost Bridges',      hint:{x:1, y:0}},
+  {name:'Forbidden Manor',    hint:{x:0, y:1}},
+  {name:'The Nightmare',      hint:{x:1, y:0}},
 ];
 
 const maps = [];

@@ -29,7 +29,7 @@ export const CHARACTERS = [
     desc: 'The skeptic. Keeps saying "ghosts aren\'t real"… usually while hiding behind someone.',
     traits: {Courage: 3, Style: 'Purple hoodie', Weakness: 'Won\'t admit fear'},
     crop: {
-      front: {x: 45, y: 45, w: 252, h: 695}, back: {x: 66, y: 57, w: 213, h: 573}, left: {x: 47, y: 118, w: 235, h: 457},
+      front: {x: 47, y: 47, w: 248, h: 691}, back: {x: 66, y: 57, w: 213, h: 573}, left: {x: 47, y: 118, w: 235, h: 457},
       right: {x: 56, y: 117, w: 238, h: 464}, waving: {x: 95, y: 252, w: 180, h: 363},
     },
   },
@@ -38,7 +38,7 @@ export const CHARACTERS = [
     desc: 'Calm, cool and sharp-eyed. If something is hidden in this house, Manal will find it.',
     traits: {Courage: 4, Style: 'Gold chains', Weakness: 'Trusts too fast'},
     crop: {
-      front: {x: 29, y: 108, w: 278, h: 628}, back: {x: 39, y: 106, w: 266, h: 630}, left: {x: 22, y: 105, w: 297, h: 572},
+      front: {x: 125, y: 439, w: 1104, h: 2514}, back: {x: 39, y: 106, w: 266, h: 630}, left: {x: 22, y: 105, w: 297, h: 572},
       right: {x: 34, y: 106, w: 278, h: 569}, waving: {x: 5, y: 110, w: 305, h: 625},
     },
   },

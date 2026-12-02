@@ -24,7 +24,7 @@ export class FinalChase extends MiniGame{
   constructor(ctx, assets){
     super(ctx, assets, {title: 'The Final Chase', color: '#ff3a4a', rules: [
       'Run to the attic where your friends are trapped! The three monsters are right behind you.',
-      '← → run · ↑ / Space jump · 1 garlic (Vampire) · 2 water (Witch) · 3 fire (Frankenstein)',
+      '← → run · ↑ / Space jump · potions: 1 garlic (Vampire) · 2 water (Witch) · 3 fire (Frankenstein)',
       'Frankenstein never stops, the Witch dives from above, the Vampire appears in front of you.',
     ]});
   }

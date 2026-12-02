@@ -1,7 +1,7 @@
 import {Vehicle} from '../../engine/vehicle.js';
 import {drawBoostIcon} from '../../house/boostIcons.js';
 
-// A boost thrown at a monster (garlic → Vampire, water → Witch, fire → Frankenstein):
+// A potion thrown at a monster (garlic → Vampire, water → Witch, fire → Frankenstein):
 // it pursues its target and stuns it on contact.
 export class ThrownBoost extends Vehicle{
   constructor(x, y, kind, target){
@@ -16,5 +16,6 @@ export class ThrownBoost extends Vehicle{
 
   get hit(){ const t = this.target, dx = t.x - this.x, dy = (t.y - t.h / 2) - this.y; return dx * dx + dy * dy < 26 * 26; }
 
-  show(ctx, camX){ ctx.save(); drawBoostIcon(ctx, this.kind, this.x - camX, this.y + Math.sin(this.spin) * 2); ctx.restore(); }
+  // the potion bottle spins through the air
+  show(ctx, camX){ ctx.save(); ctx.translate(Math.round(this.x - camX), Math.round(this.y)); ctx.rotate(this.spin * .6); drawBoostIcon(ctx, this.kind, 0, 0, 22); ctx.restore(); }
 }

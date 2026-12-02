@@ -40,10 +40,10 @@ Every time you complete one of a monster's games, you have a **monologue with th
 
 You have to **complete the five games** to unlock the **full potential of the grimoire**. Expect **plot twists** along the way: nothing in this house is quite what it seems.
 
-While you explore the house (the hallway, the grand staircase, the kitchen, the upstairs corridor and the three monsters' bedrooms), you can also find **boosts**, one kind against each monster:
-- **garlic** against the Vampire;
-- **water** against the Witch;
-- **fire** against Frankenstein.
+While you explore the house (the hallway, the grand staircase, the kitchen, the upstairs corridor and the three monsters' bedrooms), you can also find **boosts**: **potions**, one colour against each monster:
+- the yellow **garlic potion** against the Vampire;
+- the blue **water potion** against the Witch;
+- the orange **fire potion** against Frankenstein.
 
 You will need them.
 
@@ -58,6 +58,82 @@ There are **four endings**:
 - **Caught by Frankenstein.** He makes you **his human puppet**. He **experiments on you** and turns you into a **human doll**. Now you sit on his lap, impassive and perfectly still, drinking **fake tea** at his **fake doll-house tea table** with the other dolls.
 
 The beginning and the endings of the story are told like a **comic book**: panels that appear one by one, speech balloons, captions and big sound effects.
+
+---
+
+## The games of the grimoire
+
+The grimoire on the lectern of the entrance hallway has two pages of games.
+
+### Page I: the main games (the way to your friends)
+
+The first page holds **the five games of the story**, in this order, then **The Final Chase**. You can play the five games in any order and as many times as you like. The grimoire marks each game you have won with **✓ won** and counts your wins (**x/5**).
+
+**The Final Chase stays locked 🔒 until you have won all five games.** Its button shows how far you are ("🔒 Locked (3/5)"). When the fifth game is won, the grimoire says: *"All games won! The Final Chase is open…"*
+
+Every game starts with a card that explains its rules (Enter or click to start). **P** pauses, **R** restarts and **Esc** goes back to the grimoire. When the game ends you get a big **YOU WIN!** or **GAME OVER**, with two buttons: **Restart** or **Back**.
+
+#### I. Bat Belfry
+*The bell tower, a minute before midnight.*
+A hundred and forty bats fly together in a flock around the belfry, and **five keys** are hidden among them. You walk with a lantern (arrows / WASD): the bats are afraid of the light and scatter when you come close… except the ones whose key you have just stolen, which turn angry and attack you. Every bite takes away some of your **courage**. Press **Space** for a **lantern flare**: a big burst of light that scatters every bat around you, but it needs time to recharge.
+- **Win:** collect the 5 keys before the bell strikes midnight (60 seconds).
+- **Lose:** your courage drops to 0, or midnight strikes.
+
+#### II. Lantern Maze
+*A new dark maze every time.*
+You are lost in a maze with only a lantern. **Your light shrinks with every step**, because the lantern burns oil: pick up the **oil flasks** hidden at the dead ends to refill it. When the oil gets low the flame flickers, and when it runs out **the lantern goes out** and you are in the dark until you find another flask. **Five ghosts** patrol the corridors; as soon as your light touches one of them, it hunts you down. You have **3 lives**.
+- **Win:** reach the exit, the **green glow** at the far corner of the maze.
+- **Lose:** the ghosts catch you three times.
+
+#### III. Will-o'-Wisp Jar
+*The garden at night.*
+Will-o'-wisps float in the garden and you have to catch them in your jar. They **dodge the jar**, so you have to corner them. **Space** gives you a quick dash.
+- **Green** wisps are worth 1 point, **blue** ones (shy and fast) 2 points, and the rare **golden** ones 5 points.
+- **Win:** catch **20 points** of wisps in **60 seconds**.
+- **Lose:** the sun rises before you have 20 points.
+
+#### IV. The Hungry Attic
+*Something lives in the attic, and it is hungry.*
+You are a ghostly serpent crawling across the attic floor (arrows / WASD); your body grows as you eat. At the top of the room, **the Thing** shows in a speech bubble the ingredient it wants: an **eye**, a **mushroom**, a **candle**, a **moth** or a **cockroach**. Eat exactly that one to feed it. Watch out: **cockroaches nibble your tail** (but run away from your head).
+- **Win:** feed the Thing **10 times**.
+- **Lose:** eat the wrong ingredient **3 times** (it gets angry and eats *you*), or let the cockroaches nibble your whole body.
+
+#### V. Graveyard Shepherd
+*The graveyard, before dawn.*
+Eighteen lost souls wander among the tombstones. Walk close to a soul and it starts following you, like a flock following its shepherd. Lead them all the way to **the crypt**. **The Reaper** hunts the souls that are left alone, but it is afraid of your lantern. Don't walk too fast: a soul that loses sight of you gets lost again.
+- **Win:** bring **12 souls** to the crypt within **2 minutes**.
+- **Lose:** the Reaper takes too many souls, or dawn comes first.
+
+#### The Final Chase (unlocked by winning the five games)
+*The way to the attic, where your friends are trapped.*
+A side-scrolling run through the house, like a platform game. Run (← →) and jump (↑ or Space) over the **pits**, **crates** and **shelves**, all the way to the **attic ladder**. The three monsters are right behind you, each chasing you in its own way:
+- **Frankenstein** never stops, and smashes the crates in his way.
+- **The Witch** flies above you on her broom and dives at you (she flashes just before she dives).
+- **The Vampire** turns into a swirl of bats, then appears **in front of you** and waits for you.
+
+The **potions** you found while exploring the house are your only weapons: press **1** to throw a **garlic potion** at the Vampire, **2** a **water potion** at the Witch, **3** a **fire potion** at Frankenstein. A potion flies to its monster and stuns it for a few seconds. (You always have at least one of each.) The bar at the top shows how far you are from the attic, with the monsters behind you; the screen turns red when one of them gets close. If you fall into a pit, you lose time and the monsters catch up.
+- **Escape:** reach the attic. You save your friends and the four of you get out of the house together.
+- **Caught:** the monster that catches you decides your ending: the Vampire, the Witch or Frankenstein.
+
+Each ending is told as a comic.
+
+### Page II: the extra games
+
+The second page holds the games that are **not part of the story**: you don't need them to unlock the Final Chase.
+
+#### Race Cars (bonus game)
+*Just for fun.*
+A top-down car race against three ghostly rivals who **taught themselves to drive** (a small neural network trained in "the Garage": press **T** on the track screen to watch the cars learn).
+1. **Choose your car:** Silver Ghost (balanced), Pumpkin Rush (fast), Bubblegum Boo (nimble) or Cherry Bow (powerful).
+2. **Choose how you drive:**
+   - **🖱 Mouse (easy):** your car follows the cursor. Keep the cursor on the road ahead of the car. In this mode the sand slows you down less and the rivals are a little slower.
+   - **⌨ Keyboard (precise):** ▲ speed up, ▼ brake, ◀ ▶ turn. **R** puts you back on the track if you are stuck in the sand.
+3. **Choose your track:** there are five levels (Crypt Courtyard, Swamp Loop, Ghost Bridges, Forbidden Manor, The Nightmare). **Only level 1 is open at the start; win a level to unlock the next one.** The rivals get faster at every level.
+
+A race is **3 laps**. It ends when you have done your 3 laps, or when all the other cars have done theirs. Finish **first** to win.
+
+#### Coming soon
+The rest of page II lists games that are still locked: Whispering Cellar, Doll Parlour, Midnight Séance, Hall of Mirrors and Ouija Typing.
 
 ---
 
@@ -94,7 +170,7 @@ and open **http://localhost:8000** (it opens by itself). After changing the code
 | Back | Esc |
 | Sound on/off | M |
 | In the mini-games | Enter to start · P pause · R restart · G debug view |
-| In the final chase | ← → run · ↑ / Space jump · 1 garlic · 2 water · 3 fire |
+| In the final chase | ← → run · ↑ / Space jump · throw a potion: 1 garlic · 2 water · 3 fire |
 | In Race Cars | choose on the car screen: **Mouse** (easy: your car follows the cursor) or **Keyboard** (precise: arrows / WASD) |
 
 In the grimoire's **Settings** you can turn the sound off and choose how scary the house is: **Jumpscares On / Soft / Off**.
@@ -148,6 +224,7 @@ assets/
                            expressions/ the comic faces
   outside/ tracks/ story/  the mansion, the race tracks, the comic's car
   cars/                    the four Race Cars (side view, car choice screen)
+  boosts/                  the three potions (garlic, water, fire)
   sounds/                  generated sound effects, and new/ the music and sounds you chose
 tools/
   make_sounds.py           generates every sound:  python3 tools/make_sounds.py
