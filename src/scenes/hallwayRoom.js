@@ -1,4 +1,4 @@
-// Static hallway room — drawing code copied unchanged from reference/hallway-prototype/hallway.js
+// Static hallway room — drawing code copied unchanged from the original hallway prototype
 // (the version made with Claude), so the room looks exactly the same.
 export const W = 640, H = 360;
 export const SCONCES   = [120, 268, 484];  // candle x positions

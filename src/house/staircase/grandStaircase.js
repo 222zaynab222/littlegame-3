@@ -90,7 +90,7 @@ export class GrandStaircase extends RoomScene{
     // footsteps upstairs
     if (this.t > this.nextSteps) {
       this.nextSteps = this.t + 18 + Math.random() * 25;
-      for (let i = 0; i < 4; i++) setTimeout(() => { if (this.active) sound.play('footstepsUpstairs'); }, i * 380);
+      sound.play('footstepsUpstairs');               // the floor creaks somewhere upstairs
     }
   }
 

@@ -108,13 +108,13 @@ In the grimoire's **Settings** you can turn the sound off and choose how scary t
   - the hallway with the grimoire, the grand staircase and the kitchen;
   - animated stairs up to the corridor of the **Witch's**, the **Vampire's** and **Frankenstein's** bedrooms;
   - objects to examine, boosts to find, jumpscares.
-- **The grimoire's games**: Race Cars (rivals that taught themselves to drive), Bat Belfry, Lantern Maze, Will-o'-Wisp Jar, The Hungry Attic, Graveyard Shepherd.
-- **The Final Chase**: a side-scrolling run to the attic with the three monsters on your heels, each chasing you in its own way. It leads to one of the **four comic endings**.
+- **The grimoire's five games**: Bat Belfry, Lantern Maze, Will-o'-Wisp Jar, The Hungry Attic, Graveyard Shepherd. The grimoire marks each game you win (✓) and counts them (x/5).
+- **The Final Chase**: **locked until you have won all five games**. A side-scrolling run to the attic with the three monsters on your heels, each chasing you in its own way. It leads to one of the **four comic endings**.
+- **Bonus game, Race Cars**: not part of the story, just for fun. Pick one of four cars (Silver Ghost, Pumpkin Rush, Bubblegum Boo, Cherry Bow) and race rivals that taught themselves to drive on five tracks: **win a level to unlock the next one**.
 - **Sounds and music**: a music box for the comic, a creaking ambience for the house, and effects for every door, scare and game.
 
 **Still to come**:
 - the monsters' monologues, keys and torn pages after each game;
-- unlocking the final chase only once the grimoire is complete;
 - the plot twists;
 - saving your progress.
 
@@ -143,13 +143,13 @@ src/
                            chase (The Final Chase)
   ui/                      small drawing helpers and the Race Cars menus
 assets/
-  character/               the friends' and monsters' pictures (png/ originals, game/ light copies,
-                           expressions/ comic faces)
+  character/               game/ the four friends' poses, png/ the three monsters,
+                           expressions/ the comic faces
   outside/ tracks/ story/  the mansion, the race tracks, the comic's car
-  sounds/                  generated sounds and music
+  cars/                    the four Race Cars (side view, car choice screen)
+  sounds/                  generated sound effects, and new/ the music and sounds you chose
 tools/
   make_sounds.py           generates every sound:  python3 tools/make_sounds.py
   prepare_expression.py    turns a character picture into a clean transparent PNG
-reference/                 the original hallway prototype (not loaded by the game)
 docs/                      architecture, p5.js best practices, development history
 ```

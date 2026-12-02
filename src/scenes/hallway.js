@@ -17,7 +17,7 @@ import {aloneComic} from '../story/comics.js';
 const FLOOR_Y = 326, BACK_Y = 306, FRONT_Y = 352, BASE_H = 105;
 export function hallwayHeight(y){ return BASE_H * (1 + (y - FLOOR_Y) * .009); }
 
-// Entrance hallway + grimoire, ported from reference/hallway-prototype/hallway.js.
+// Entrance hallway + grimoire, ported from the original hallway prototype.
 // The project's main loop drives it (update/render) and forwards keys to onKey().
 export class HallwayScene{
   // sprites = every friend's poses (for the prologue, when the four of them stand here)

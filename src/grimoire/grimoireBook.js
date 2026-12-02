@@ -1,4 +1,4 @@
-import {GAMES} from './games.js';
+import {GAMES, STORY_GAMES, gamesWon, lockReason} from './games.js';
 import {SETTINGS} from './settings.js';
 import {sound} from '../core/sound.js';
 import {toast} from '../core/overlays.js';
@@ -46,7 +46,7 @@ const MARKUP = `
   <div class="hint" id="hint">E — open the book</div>
 </div>`;
 
-// The DOM grimoire from reference/hallway-prototype (purple leather cover → open book),
+// The DOM grimoire from the original hallway prototype (purple leather cover → open book),
 // with two tabs: Games (play a mini-game) and Settings. (Who you play is chosen when you enter the house.)
 export class GrimoireBook{
   constructor({onPlay, onClose}){
@@ -85,7 +85,7 @@ export class GrimoireBook{
   }
   showSpread(){
     this.layer.hidden = false; this.cover.hidden = true; this.spread.hidden = false; this.mode = "book";
-    this.hint.textContent = `Tab or 1 2 — chapter  ·  ↑↓ choose  ·  ←→ turn page  ·  Enter select  ·  Esc close  ·  boosts: garlic ×${house.boosts.garlic} · water ×${house.boosts.water} · fire ×${house.boosts.fire}`;
+    this.hint.textContent = `Tab or 1 2 — chapter  ·  ↑↓ choose  ·  ←→ turn page  ·  Enter select  ·  Esc close  ·  games won ${gamesWon()}/${STORY_GAMES.length}  ·  boosts: garlic ×${house.boosts.garlic} · water ×${house.boosts.water} · fire ×${house.boosts.fire}`;
     this.render();
   }
   hide(){ this.layer.hidden = true; this.mode = "closed"; }
@@ -129,6 +129,9 @@ export class GrimoireBook{
   label(item, i){
     const tab = TABS[this.tab].id;
     if (tab === "settings") return item.value();
+    if (house.won.has(item.id)) return "✓ won";
+    if (item.final) return lockReason(item) ? "🔒" : "FINAL";
+    if (item.bonus) return "bonus";
     return ROMAN[i] || i+1;
   }
 
@@ -154,13 +157,19 @@ export class GrimoireBook{
     const art = $("dArt"), btn = $("playBtn");
     $("dTitle").textContent = item.name;
     $("dDesc").textContent = item.desc;
+    const won = gamesWon(), total = STORY_GAMES.length;
     art.innerHTML = "";
     if (tab === "games") {
       art.appendChild(item.image ? Object.assign(new Image(), {src:item.image, alt:item.name}) : monster(item.name, item.color));
       const skulls = skullRow(item.fear);
       $("dStats").innerHTML = stat("Fear", skulls) + stat("Players", item.players) + stat("Time", item.time);
-      btn.textContent = item.playable ? "▶ Enter the game" : "Locked…";
-      btn.classList.toggle("locked", !item.playable);
+      const lock = lockReason(item);
+      // the five story games and the final chase: show the progress
+      if (item.final) $("dDesc").textContent += lock ? `\n\n🔒 Locked: win all ${total} games of the grimoire to open the way to your friends. (${won}/${total} won)` : `\n\nAll ${total} games won: the way to the attic is open!`;
+      else if (item.bonus) $("dDesc").textContent += "\n\nNot needed for the story.";
+      else if (item.playable) $("dDesc").textContent += `\n\n${house.won.has(item.id) ? "✓ Won!" : "Not won yet."} Win all ${total} games to unlock the Final Chase (${won}/${total}).`;
+      btn.textContent = !lock ? "▶ Enter the game" : item.final ? `🔒 Locked (${won}/${total})` : "Locked…";
+      btn.classList.toggle("locked", !!lock);
     } else {
       art.appendChild(monster(item.name, "#8a6ab0"));
       $("dStats").innerHTML = stat("Now", item.value());

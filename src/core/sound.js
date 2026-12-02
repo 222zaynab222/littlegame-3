@@ -6,7 +6,16 @@ import {toast} from './overlays.js';
 // or drop your own file in assets/sounds/ and point its line below to it).
 // M (or grimoire → Settings → Sound) mutes everything.
 
-const FILE = name => `assets/sounds/${name}.wav`;
+// Your own sound files (assets/sounds/new/) are used instead of generated ones for these moments.
+const OWN_FILES = {
+  // background music, everywhere (comic and house)
+  musicComic: 'new/atmosphere_msuic.mp3', ambienceHouse: 'new/atmosphere_msuic.mp3',
+  // the front door
+  doorSlam: 'new/door_closing.mp3', doorLocked: 'new/door_closing.mp3',
+  // the old floor
+  stairsCreak: 'new/floor_creaking.mp3', footstepsUpstairs: 'new/floor_creaking.mp3',
+};
+const FILE = name => `assets/sounds/${OWN_FILES[name] || name + '.wav'}`;
 
 // name → volume (0..1). A moment missing here is silent.
 const SOUNDS = {
@@ -24,7 +33,7 @@ const SOUNDS = {
   pickup: .5, playerHurt: .6, wrongChoice: .6, specialMove: .5, gameWon: .8, gameLost: .8,
 };
 // looping background music
-const MUSIC = {musicComic: .45, ambienceHouse: .35};
+const MUSIC = {musicComic: .5, ambienceHouse: .5};
 
 export const sound = (() => {
   let on = true, unlocked = false, current = null, currentName = null;
@@ -47,7 +56,7 @@ export const sound = (() => {
     },
     // switch the background loop (null = silence)
     music(name){
-      if (name === currentName) return;
+      if (name === currentName || (name && currentName && FILE(name) === FILE(currentName))) { currentName = name; return; }
       if (current) current.pause();
       currentName = name; current = null;
       if (!name || MUSIC[name] === undefined) return;

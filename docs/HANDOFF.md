@@ -312,3 +312,22 @@ Tous jouables depuis le grimoire (`src/grimoire/games.js`, `id` → instance dan
 
 - **Mise à jour** : l'onglet « Endings » du grimoire est retiré, à la demande de l'utilisatrice. Les fins ne se voient plus qu'en finissant la course finale.
   - Il reste un raccourci de test, `index.html?play=<id>` (par ex. `?play=chase`), qui ouvre directement un mini-jeu.
+
+## 2026-12-01 — Sons de l'utilisatrice
+
+- `assets/sounds/new/` : 3 fichiers fournis par l'utilisatrice, branchés dans `core/sound.js` (`OWN_FILES`) à la place des sons générés :
+  - `atmosphere_msuic.mp3` (2 min 41) : la musique de fond partout (BD et maison), à la place de la boîte à musique et du bourdon. Passer de la BD à la maison ne la relance pas ;
+  - `door_closing.mp3` : `doorSlam` (le « SLAM!! » de la BD) et `doorLocked` (la porte d'entrée verrouillée) ;
+  - `floor_creaking.mp3` : `stairsCreak` et `footstepsUpstairs` (joué une seule fois, et non plus 4 fois de suite).
+
+## 2026-12-02 — Unlocking: the five games → the Final Chase, Race Cars levels
+- `house.won` (src/house/houseState.js): ids of the grimoire games won. main.js `gameAction('won')` adds the current game (`miniGameId`) and shows a toast "x/5".
+- src/grimoire/games.js: order = the 5 story games, The Final Chase (`final: true`), Race Cars (`bonus: true`), placeholders. `STORY_GAMES`, `gamesWon()`, `finalUnlocked()`, `lockReason(game)` (null = playable). main.js `startGame` refuses a locked game with the reason.
+- Grimoire: list label "✓ won" / 🔒 / FINAL / bonus; the description shows the progress; the button reads "🔒 Locked (x/5)"; the hint line shows "games won x/5". `.desc` has `white-space: pre-line`.
+- Race Cars: on the track map, levels after `level` (highest unlocked) are greyed with a lock; main.js `select()` refuses them. `level` already went up when the highest level was won.
+- Progress is not saved yet (a reload starts again). `?play=chase` still bypasses the lock for testing.
+
+## 2026-12-02 — New Race Cars pictures
+- The user's four side-view pixel cars → assets/cars/car_{silver,orange,pink,cherry}.png (one PNG pixel per art block of 16 px, white background removed; 37 px wide). Shown ×3 on the car choice screen (src/ui/menus.js drawCarChoice, layout CAR_X0/CAR_STEP/CAR_W, also used by main.js for clicks).
+- Renamed: Silver Ghost (balanced), Pumpkin Rush (fast), Bubblegum Boo (nimble), Cherry Bow (powerful); stats unchanged. In the race the cars stay the top-down sprites of carSprites.js, whose colours already match.
+- Car choice and track map texts translated to English.
