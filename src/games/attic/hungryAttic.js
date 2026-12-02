@@ -18,9 +18,9 @@ const FLOOR_ITEMS = 6, ROACHES = 3;
 export class HungryAttic extends MiniGame{
   constructor(ctx, assets){
     super(ctx, assets, {title: 'The Hungry Attic', color: '#c0904a', rules: [
-      `Mange ce que la Chose réclame dans sa bulle (${GOAL} fois) pour la nourrir.`,
-      `Un mauvais ingrédient l’énerve : ${MAX_ANGER} erreurs et c’est toi qu’elle mange.`,
-      'Les cafards grignotent ta queue… mais fuient ta tête. Flèches / ZQSD.',
+      `Eat what the Thing asks for in its bubble (${GOAL} times) to feed it.`,
+      `A wrong ingredient makes it angry: ${MAX_ANGER} mistakes and it eats YOU.`,
+      'Cockroaches nibble your tail… but flee your head. Arrows / WASD.',
     ]});
     this.bg = paintAttic();
   }
@@ -64,7 +64,7 @@ export class HungryAttic extends MiniGame{
       this.popup(item.x, item.y - 8, 'Miam !', '#ffe28a');
     } else {
       this.anger++; t.mood = -50; sound.play('wrongChoice');
-      this.popup(item.x, item.y - 8, `Pas ça ! (${this.anger}/${MAX_ANGER})`, '#ff8a8a');
+      this.popup(item.x, item.y - 8, `Not that! (${this.anger}/${MAX_ANGER})`, '#ff8a8a');
     }
     if (item.type !== 'roach') this.items.push(this.spawn(STILL[Math.floor(Math.random() * STILL.length)]));
     this.ask();
@@ -95,9 +95,9 @@ export class HungryAttic extends MiniGame{
     }
     if (this.roaches.length < ROACHES && ++this.roachTimer > 240) { this.roachTimer = 0; this.roaches.push(this.spawn('roach')); }
 
-    if (this.fed >= GOAL) this.finish(true, `La Chose est rassasiée en ${Math.round(this.time)} s. Ton serpent mesure ${this.segments.length + 1} anneaux.`);
-    else if (this.anger >= MAX_ANGER) this.finish(false, 'La Chose a perdu patience… tu es devenu un ingrédient.');
-    else if (!this.segments.length) this.finish(false, 'Les cafards ont grignoté tout ton corps.');
+    if (this.fed >= GOAL) this.finish(true, `The Thing is full after ${Math.round(this.time)} s. Your serpent is ${this.segments.length + 1} rings long.`);
+    else if (this.anger >= MAX_ANGER) this.finish(false, 'The Thing lost its patience… you became an ingredient.');
+    else if (!this.segments.length) this.finish(false, 'The cockroaches nibbled your whole body.');
   }
 
   render(c){
@@ -112,13 +112,14 @@ export class HungryAttic extends MiniGame{
 
   drawHud(c){
     panel(c, 6, 6, 128, 24, 'rgba(20,10,26,.8)', '#c0904a');
-    text(c, `nourrie ${this.fed} / ${GOAL}`, 14, 22, 10, '#f6e5b0', 'left', true);
+    text(c, `fed ${this.fed} / ${GOAL}`, 14, 22, 10, '#f6e5b0', 'left', true);
     panel(c, 506, 6, 128, 24, 'rgba(20,10,26,.8)', this.anger ? '#ff6060' : '#c0904a');
-    text(c, 'colère', 514, 22, 9, '#d6c6d1', 'left');
+    text(c, 'anger', 514, 22, 9, '#d6c6d1', 'left');
     for (let i = 0; i < MAX_ANGER; i++) { c.fillStyle = i < this.anger ? '#ff4040' : '#3a2a3a'; c.fillRect(560 + i * 22, 13, 16, 10); }
-    const wish = `La Chose veut ${INGREDIENT_NAMES[this.thing.wants]}`;
-    text(c, wish, 320, 352, 10, '#ffe2a1', 'center', true);
-    drawIngredient(c, this.thing.wants, 320 - wish.length * 3 - 10, 348, this.time * 60);
+    const wish = `The Thing wants ${INGREDIENT_NAMES[this.thing.wants]}`;
+    text(c, wish, 330, 352, 10, '#ffe2a1', 'center', true);
+    c.save(); c.translate(330 - wish.length * 3 - 16, 347); c.scale(2, 2);   // the wanted food, ×2
+    drawIngredient(c, this.thing.wants, 0, 0, this.time * 60); c.restore();
   }
 }
 

@@ -73,6 +73,18 @@ export class Car extends Vehicle{
     this.throttle = this.speed > this.maxSpeed * (1 - Math.min(.65, turn * .7)) ? -.3 : 1;
   }
 
+  // mouse driving (the easy mode): the car seeks the cursor like a steering-behaviour vehicle —
+  // turn toward it, slow down in sharp turns, and arrive (ease off) when it is close
+  mouse(target){
+    if (!target) { this.steer = 0; this.throttle = 0; return; }
+    const dx = target.x - this.x, dy = target.y - this.y, dist = Math.sqrt(dx * dx + dy * dy);
+    const d = angleDiff(Math.atan2(dy, dx), this.angle);
+    this.steer = Math.max(-1, Math.min(1, d * 2.5));
+    // arrive: the wanted speed grows with the distance to the cursor, and drops in sharp turns
+    const wanted = this.maxSpeed * Math.min(1, Math.max(0, dist - 12) / 40) * (Math.abs(d) > 1.4 ? .4 : 1 - Math.abs(d) * .25);
+    this.throttle = this.speed > wanted + 8 ? -.6 : this.speed < wanted ? 1 : .2;
+  }
+
   keyboard(keys){
     this.steer = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
     this.throttle = (keys.arrowup || keys.w ? 1 : 0) - (keys.arrowdown || keys.s ? 1 : 0);
@@ -80,10 +92,12 @@ export class Car extends Vehicle{
 
   update(dt, track){
     const surf = track.surfaceAt(this.x, this.y);
-    const top = this.maxSpeed * this.speedScale * (surf === SAND ? .38 : surf === KERB ? .92 : 1);
+    // `easy` (mouse driving): the sand slows you down much less
+    const sandTop = this.easy ? .7 : .38, sandDrag = this.easy ? .9 : 2.2;
+    const top = this.maxSpeed * this.speedScale * (surf === SAND ? sandTop : surf === KERB ? .92 : 1);
     const t = Math.max(-1, Math.min(1, this.throttle));
     this.speed += (t >= 0 ? t * this.accel : t * this.accel * 1.6) * dt;
-    this.speed -= this.speed * (surf === SAND ? 2.2 : .35) * dt;           // rolling drag
+    this.speed -= this.speed * (surf === SAND ? sandDrag : .35) * dt;           // rolling drag
     if (this.speed > top) this.speed += (top - this.speed) * Math.min(1, 5 * dt);
     if (this.speed < -top * .35) this.speed = -top * .35;
     // steering needs speed, and is a little softer flat out

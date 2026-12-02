@@ -95,6 +95,7 @@ and open **http://localhost:8000** (it opens by itself). After changing the code
 | Sound on/off | M |
 | In the mini-games | Enter to start · P pause · R restart · G debug view |
 | In the final chase | ← → run · ↑ / Space jump · 1 garlic · 2 water · 3 fire |
+| In Race Cars | choose on the car screen: **Mouse** (easy: your car follows the cursor) or **Keyboard** (precise: arrows / WASD) |
 
 In the grimoire's **Settings** you can turn the sound off and choose how scary the house is: **Jumpscares On / Soft / Off**.
 
@@ -110,7 +111,7 @@ In the grimoire's **Settings** you can turn the sound off and choose how scary t
   - objects to examine, boosts to find, jumpscares.
 - **The grimoire's five games**: Bat Belfry, Lantern Maze, Will-o'-Wisp Jar, The Hungry Attic, Graveyard Shepherd. The grimoire marks each game you win (✓) and counts them (x/5).
 - **The Final Chase**: **locked until you have won all five games**. A side-scrolling run to the attic with the three monsters on your heels, each chasing you in its own way. It leads to one of the **four comic endings**.
-- **Bonus game, Race Cars**: not part of the story, just for fun. Pick one of four cars (Silver Ghost, Pumpkin Rush, Bubblegum Boo, Cherry Bow) and race rivals that taught themselves to drive on five tracks: **win a level to unlock the next one**.
+- **Bonus game, Race Cars**: not part of the story, just for fun. Pick one of four cars (Silver Ghost, Pumpkin Rush, Bubblegum Boo, Cherry Bow) and race rivals that taught themselves to drive on five tracks: **win a level to unlock the next one**. Drive with the mouse (easy) or the keyboard (precise); the race ends when you or all the other cars have done 3 laps.
 - **Sounds and music**: a music box for the comic, a creaking ambience for the house, and effects for every door, scare and game.
 
 **Still to come**:

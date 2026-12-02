@@ -331,3 +331,11 @@ Tous jouables depuis le grimoire (`src/grimoire/games.js`, `id` → instance dan
 - The user's four side-view pixel cars → assets/cars/car_{silver,orange,pink,cherry}.png (one PNG pixel per art block of 16 px, white background removed; 37 px wide). Shown ×3 on the car choice screen (src/ui/menus.js drawCarChoice, layout CAR_X0/CAR_STEP/CAR_W, also used by main.js for clicks).
 - Renamed: Silver Ghost (balanced), Pumpkin Rush (fast), Bubblegum Boo (nimble), Cherry Bow (powerful); stats unchanged. In the race the cars stay the top-down sprites of carSprites.js, whose colours already match.
 - Car choice and track map texts translated to English.
+
+## 2026-12-02 — Race controls, race end, lantern out, bigger attic bubble
+- Race Cars: car choice screen has a CONTROLS row (menus.js CONTROL_BUTTONS; ↑↓ or click). main.js `raceControl` → `race.start(track, car, control)`; canvas `mousemove` sets `race.mouse` (game pixels).
+  - Mouse = easy: `Car.mouse(target)` seeks the cursor with an *arrive* speed (full speed beyond ~50 px, slower in sharp turns, stops on the cursor); `car.easy` makes sand much less slowing; rivals get `EASY_SLOWER` (.16) off their pace. Bot test (cursor 110 px ahead on the road centre) wins 4/5 levels.
+  - Keyboard = precise: unchanged.
+  - The race ends when the player OR all rivals have finished 3 laps (raceGame.update). Race texts translated to English.
+- Lantern Maze: the lantern flickers under 15 oil and goes OUT at 0 (`light` = 0, only a faint 9 px glow around you, lightsOut sound, message); a flask relights it. Texts in English.
+- Hungry Attic: the wish bubble is 40×36 with the food drawn ×2, kept inside the screen (flips left near the right edge); the food on the bottom line is ×2 too. Texts in English.

@@ -13,7 +13,7 @@ import {INTRO_COMIC,ENDINGS} from './story/comics.js';
 import {toast} from './core/overlays.js';
 import {house} from './house/houseState.js';
 import {STORY_GAMES,gamesWon,lockReason} from './grimoire/games.js';
-import {drawCarChoice,drawMap,CAR_X0,CAR_STEP} from './ui/menus.js';
+import {drawCarChoice,drawMap,CAR_X0,CAR_STEP,CONTROL_BUTTONS} from './ui/menus.js';
 import {BatBelfry} from './games/belfry/batBelfry.js';
 import {LanternMaze} from './games/maze/lanternMaze.js';
 import {WispJar} from './games/wisps/wispJar.js';
@@ -44,7 +44,7 @@ const hallway=new HallwayScene(ctx,canvas,character,{
   chooseCharacter(id){assets.character=assets.characters[id];character.sprites=assets.character},
   playComic(pages,done){comic.play(pages,done)}
 },assets.characters);
-let miniGame=null,miniGameId=null,screen='comic',index=0,level=0,carIndex=0,raceTrack=0,elapsed=0,last=performance.now();
+let miniGame=null,miniGameId=null,raceControl='mouse',screen='comic',index=0,level=0,carIndex=0,raceTrack=0,elapsed=0,last=performance.now();
 // the story starts with a comic (chapter 1: the dare), then the four friends are in the hallway
 const comic=new ComicBook(assets);
 // shortcut for testing: index.html?play=chase (or any mini-game id) skips the story and opens that game
@@ -70,7 +70,7 @@ function goTo(to,from){
 function goHallway(){screen='hallway';hallway.enter()}
 function goOutside(){hallway.exit();screen='outside';outside.placeAtDoor()}
 
-function select(){if(screen==='car'){carIndex=index;screen='map';index=level}else if(screen==='map'){if(index>level){toast(`Level ${index+1} is locked: win level ${level+1} first`);sound.play('wrongChoice');return}raceTrack=index;race.start(index,carIndex);screen='race'}}
+function select(){if(screen==='car'){carIndex=index;screen='map';index=level}else if(screen==='map'){if(index>level){toast(`Level ${index+1} is locked: win level ${level+1} first`);sound.play('wrongChoice');return}raceTrack=index;race.start(index,carIndex,raceControl);screen='race'}}
 // what the race / garage asks for when a key is pressed
 function sceneAction(action){if(action==='exit'||action==='lost'){screen='map';index=raceTrack}else if(action==='won'){if(raceTrack===level)level=Math.min(4,level+1);index=Math.min(4,raceTrack+1);screen='map'}}
 // the final chase is over: play the matching ending comic, then back to the grimoire
@@ -83,7 +83,7 @@ function playChaseEnding(){
 // a won game counts for the grimoire (all five → the final chase opens)
 function gameAction(action){if(!action)return;if(action==='won'&&miniGameId){const first=!house.won.has(miniGameId);house.won.add(miniGameId);const n=gamesWon(),total=STORY_GAMES.length;toast(!first?`"${miniGame.title}" won again!`:n===total?'All games won! The Final Chase is open…':`"${miniGame.title}" won! ${n}/${total} games — win them all to unlock the Final Chase`)}miniGame=null;screen='hallway';hallway.reopenBook()}
 function back(){if(screen==='car'){screen='hallway';hallway.reopenBook()}else if(screen==='map')screen='car';else if(screen==='hallway'&&!story.locked)goOutside()}
-function draw(){if(screen==='outside')outside.draw(elapsed);else if(screen==='hallway')hallway.draw();else if(screen==='car')drawCarChoice(ctx,CAR_TYPES,index);else if(screen==='map')drawMap(ctx,index,trackNames,assets,level);else if(screen==='race')race.draw();else if(screen==='trainer')trainer.draw();else if(screen==='game')miniGame.draw();else if(screen==='room')room.draw()}
+function draw(){if(screen==='outside')outside.draw(elapsed);else if(screen==='hallway')hallway.draw();else if(screen==='car')drawCarChoice(ctx,CAR_TYPES,index,raceControl);else if(screen==='map')drawMap(ctx,index,trackNames,assets,level);else if(screen==='race')race.draw();else if(screen==='trainer')trainer.draw();else if(screen==='game')miniGame.draw();else if(screen==='room')room.draw()}
 function update(dt){elapsed+=dt;if(screen==='outside'){if(outside.update(dt,elapsed,keys))goHallway()}else if(screen==='hallway')hallway.update(dt,keys);else if(screen==='race')race.update(dt,keys);else if(screen==='trainer')trainer.update(dt);else if(screen==='game'){miniGame.update(dt,keys);playChaseEnding()}else if(screen==='room')room.update(dt,keys)}
 function moveSelection(direction){const count=screen==='map'?5:4;index=(index+count+direction)%count}
 
@@ -100,6 +100,7 @@ function onKeyDown(event){
   if(screen==='game'){if(!event.repeat)gameAction(miniGame.key(key));return}
   if(screen==='race'||screen==='trainer'){if(!event.repeat)sceneAction((screen==='race'?race:trainer).key(key));return}
   if(screen==='map'&&key==='t'&&!event.repeat){trainer.start(index);raceTrack=index;screen='trainer';return}
+  if(screen==='car'&&['arrowup','arrowdown','w','s'].includes(key)&&!event.repeat){raceControl=raceControl==='mouse'?'keyboard':'mouse';sound.play('pageTurn')}
   if(['car','map'].includes(screen)){if(key==='arrowleft'||key==='a')moveSelection(-1);if(key==='arrowright'||key==='d')moveSelection(1);if((key==='enter'||key===' ')&&!event.repeat)select()}
   if(event.repeat)return;
   if(screen==='outside'&&(key==='e'||key==='enter')&&outside.nearDoor())goHallway();
@@ -109,7 +110,9 @@ addEventListener('keydown',onKeyDown);
 addEventListener('keyup',event=>{keys[event.key.toLowerCase()]=false});
 addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
 
-canvas.addEventListener('click',event=>{if(event.button!==0)return;canvas.focus();sound.start();const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*W/rect.width,y=(event.clientY-rect.top)*H/rect.height;if(screen==='outside'&&outside.nearDoor())goHallway();else if(screen==='hallway')hallway.click();else if(screen==='room')room.click();else if(screen==='car'){if(y>80&&y<265)index=Math.max(0,Math.min(3,Math.floor((x-CAR_X0)/CAR_STEP)));if(y>270)select()}else if(screen==='map'){if(y>70&&y<270)index=Math.max(0,Math.min(4,Math.floor((x-42)/113)));if(y>280)select()}else if(screen==='race')sceneAction(race.key('enter'));else if(screen==='game')gameAction(miniGame.click(x,y))});
+// mouse driving in Race Cars: the cursor position in game pixels
+canvas.addEventListener('mousemove',event=>{const rect=canvas.getBoundingClientRect();race.mouse={x:(event.clientX-rect.left)*W/rect.width,y:(event.clientY-rect.top)*H/rect.height}});
+canvas.addEventListener('click',event=>{if(event.button!==0)return;canvas.focus();sound.start();const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*W/rect.width,y=(event.clientY-rect.top)*H/rect.height;if(screen==='outside'&&outside.nearDoor())goHallway();else if(screen==='hallway')hallway.click();else if(screen==='room')room.click();else if(screen==='car'){const b=CONTROL_BUTTONS.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(b)raceControl=b.id;else if(y>80&&y<262)index=Math.max(0,Math.min(3,Math.floor((x-CAR_X0)/CAR_STEP)));else if(y>305)select()}else if(screen==='map'){if(y>70&&y<270)index=Math.max(0,Math.min(4,Math.floor((x-42)/113)));if(y>280)select()}else if(screen==='race')sceneAction(race.key('enter'));else if(screen==='game')gameAction(miniGame.click(x,y))});
 document.querySelectorAll('[data-key]').forEach(button=>{const key=button.dataset.key;button.addEventListener('pointerdown',event=>{event.preventDefault();onKeyDown({key,repeat:false,preventDefault(){}})});button.addEventListener('pointerup',()=>keys[key]=false);button.addEventListener('pointerleave',()=>keys[key]=false)});
 
 // crisp integer scaling (falls back to fractional on small screens), like the hallway package

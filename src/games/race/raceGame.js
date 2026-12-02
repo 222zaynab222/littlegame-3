@@ -7,16 +7,19 @@ import {text, panel} from '../../ui/draw.js';
 
 export const LAPS = 3;
 const RIVAL_PACE = [.84, .88, .92, .96, 1];   // rival speed per level
+const EASY_SLOWER = .16;                       // mouse driving (easy): the rivals are a little slower
 
 // Race Cars: you against three self-driving rivals on one of the five circuits.
 export class RaceGame{
   constructor(ctx, assets){
     this.ctx = ctx; this.assets = assets;
     this.state = 'idle';   // countdown · race · results
+    this.mouse = null;     // cursor position on the track (set by main.js)
   }
 
-  start(trackIndex, carIndex){
-    this.trackIndex = trackIndex; this.carIndex = carIndex;
+  // control: 'mouse' (easy: the car follows the cursor) or 'keyboard' (precise: arrows / WASD)
+  start(trackIndex, carIndex, control = 'mouse'){
+    this.trackIndex = trackIndex; this.carIndex = carIndex; this.control = control;
     this.track = trackMap(trackIndex);
     this.brain = loadDriverBrain();
     this.setup();
@@ -25,11 +28,12 @@ export class RaceGame{
   setup(){
     const track = this.track;
     this.player = new Car(CAR_TYPES[this.carIndex]);
-    this.player.label = 'TOI';
+    this.player.label = 'YOU';
+    this.player.easy = this.control === 'mouse';
     this.rivals = CAR_TYPES.filter((_, i) => i !== this.carIndex).map((type, i) => {
       const car = new Car(type, this.brain ? this.brain.copy() : null);
       car.label = type.name;
-      car.speedScale = RIVAL_PACE[this.trackIndex] + i * .02;
+      car.speedScale = RIVAL_PACE[this.trackIndex] + i * .02 - (this.control === 'mouse' ? EASY_SLOWER : 0);
       return car;
     });
     this.cars = [...this.rivals, this.player];
@@ -43,7 +47,8 @@ export class RaceGame{
     if (this.state !== 'race') return;
     this.acc += dt;
     while (this.acc >= STEP) { this.acc -= STEP; this.step(keys); }
-    if (this.player.finished) { this.endTimer += dt; if (this.endTimer > 1.6) this.state = 'results'; }
+    // the race is over when you have done your 3 laps, or when all the other cars have done theirs
+    if (this.player.finished || this.rivals.every(c => c.finished)) { this.endTimer += dt; if (this.endTimer > 1.6) this.state = 'results'; }
   }
 
   step(keys){
@@ -51,7 +56,7 @@ export class RaceGame{
     this.clock += STEP;
     for (const car of this.cars) {
       if (car === this.player && !car.finished) {
-        car.keyboard(keys);
+        if (this.control === 'mouse') car.mouse(this.mouse); else car.keyboard(keys);
         if (keys.r && car.offroad > .3) car.respawn(track);
       } else if (car.brain) car.think(track);
       else car.autopilot(track);
@@ -93,7 +98,7 @@ export class RaceGame{
   draw(){
     const c = this.ctx, image = this.assets.tracks[this.trackIndex];
     if (image && image.complete) c.drawImage(image, 0, 0, 640, 360); else { c.fillStyle = '#b89060'; c.fillRect(0, 0, 640, 360); }
-    if (this.state === 'idle') { text(c, 'Préparation de la piste...', 320, 180, 14, '#ffe2a1', 'center', true); return; }
+    if (this.state === 'idle') { text(c, 'Preparing the track...', 320, 180, 14, '#ffe2a1', 'center', true); return; }
     for (const car of this.cars) drawCar(c, car.type.colors, car.x, car.y, car.angle);
     // little arrow above the player
     const p = this.player;
@@ -103,7 +108,13 @@ export class RaceGame{
       const n = Math.ceil(this.countdown - .5);
       text(c, n > 0 ? String(n) : 'GO!', 320, 170, 52, n > 0 ? '#ffe396' : '#f36865', 'center', true);
     }
-    if (this.state === 'race' && p.offroad > 1.5 && !p.finished) text(c, 'Dans le sable ! R · revenir sur la piste', 320, 340, 11, '#ffd0a0', 'center', true);
+    // mouse mode: a little target where the car is heading
+    if (this.control === 'mouse' && this.mouse && this.state !== 'results') {
+      const mx = Math.round(this.mouse.x), my = Math.round(this.mouse.y);
+      c.fillStyle = 'rgba(255,226,138,.85)'; c.fillRect(mx - 6, my, 4, 1); c.fillRect(mx + 3, my, 4, 1); c.fillRect(mx, my - 6, 1, 4); c.fillRect(mx, my + 3, 1, 4);
+    }
+    if (this.state === 'race' && !p.finished && this.rivals.every(r => r.finished)) text(c, 'The other cars have finished!', 320, 170, 20, '#ed6c72', 'center', true);
+    if (this.state === 'race' && p.offroad > 1.5 && !p.finished) text(c, 'In the sand! R · back on the track', 320, 340, 11, '#ffd0a0', 'center', true);
     if (this.state === 'results') this.drawResults();
   }
 
@@ -113,19 +124,19 @@ export class RaceGame{
     const place = this.standings().indexOf(p) + 1;
     panel(c, 6, 6, 146, 50, 'rgba(20,10,26,.82)', '#c9a24a');
     text(c, TRACKS[this.trackIndex].name, 14, 21, 10, '#ffe2a1', 'left', true);
-    text(c, `TOUR ${lap}/${LAPS}`, 14, 37, 11, '#f6e5b0', 'left');
-    text(c, `${place}${place === 1 ? 'er' : 'e'} / 4`, 144, 37, 11, place === 1 ? '#ffd86c' : '#f6e5b0', 'right', true);
+    text(c, `LAP ${lap}/${LAPS}`, 14, 37, 11, '#f6e5b0', 'left');
+    text(c, `${place}${['st', 'nd', 'rd', 'th'][place - 1]} / 4`, 144, 37, 11, place === 1 ? '#ffd86c' : '#f6e5b0', 'right', true);
     text(c, formatTime(this.clock), 14, 51, 9, '#bfb39a', 'left');
-    text(c, '▲ accélérer  ▼ freiner  ◀ ▶ tourner', 632, 352, 9, '#f1d1d2', 'right');
+    text(c, this.control === 'mouse' ? 'MOUSE · your car follows the cursor' : 'KEYBOARD · ▲ speed up  ▼ brake  ◀ ▶ turn', 632, 352, 9, '#f1d1d2', 'right');
   }
 
   drawResults(){
     const c = this.ctx, order = this.standings(), won = order[0] === this.player;
     c.fillStyle = 'rgba(10,5,15,.82)'; c.fillRect(0, 0, 640, 360);
-    text(c, won ? 'TU AS GAGNÉ !' : 'PERDU !', 320, 78, 32, won ? '#ffd86c' : '#ed6c72', 'center', true);
-    text(c, won ? 'La mansion te laisse passer...' : 'Les fantômes rient de toi !', 320, 104, 12, '#e4cbd5');
+    text(c, won ? 'YOU WIN!' : 'YOU LOSE!', 320, 78, 32, won ? '#ffd86c' : '#ed6c72', 'center', true);
+    text(c, won ? 'The mansion lets you pass...' : 'The ghosts are laughing at you!', 320, 104, 12, '#e4cbd5');
     panel(c, 170, 124, 300, 120, '#25162e', '#a56875');
-    text(c, 'CLASSEMENT', 320, 146, 14, '#ffe3a4', 'center', true);
+    text(c, 'RESULTS', 320, 146, 14, '#ffe3a4', 'center', true);
     order.forEach((car, i) => {
       const y = 168 + i * 18, me = car === this.player;
       drawCar(c, car.type.colors, 200, y - 4, 0);
@@ -133,7 +144,7 @@ export class RaceGame{
       text(c, car.finished ? formatTime(car.finishTime) : '—', 450, y, 10, '#bfb39a', 'right');
     });
     panel(c, 200, 266, 240, 34, '#6c3045', '#ffcf6e');
-    text(c, won ? 'ENTRÉE · CIRCUIT SUIVANT' : 'ENTRÉE · CHOISIR UN CIRCUIT', 320, 288, 11, '#ffe8ae', 'center', true);
+    text(c, won ? 'ENTER · NEXT TRACK' : 'ENTER · CHOOSE A TRACK', 320, 288, 11, '#ffe8ae', 'center', true);
   }
 }
 

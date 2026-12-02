@@ -1,7 +1,7 @@
 import {Vehicle} from '../../engine/vehicle.js';
 
 export const INGREDIENTS = ['eye', 'mushroom', 'candle', 'moth', 'roach'];
-export const INGREDIENT_NAMES = {eye: 'un œil', mushroom: 'un champignon', candle: 'une bougie', moth: 'un papillon de nuit', roach: 'un cafard'};
+export const INGREDIENT_NAMES = {eye: 'an eye', mushroom: 'a mushroom', candle: 'a candle', moth: 'a moth', roach: 'a cockroach'};
 
 // An ingredient lying in the attic. Still ones hover on their spot (arrive to an anchor);
 // moths flutter around (wander + containment). Cockroaches are a subclass.

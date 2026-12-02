@@ -34,9 +34,14 @@ export class AtticThing extends Vehicle{
     ctx.fillRect(x - 12, y + 4, 24, open);
     ctx.fillStyle = '#efe6d0'; for (let i = 0; i < 6; i++) ctx.fillRect(x - 11 + i * 4, y + 4, 2, 2);
     // bubble with the wanted ingredient
-    ctx.fillStyle = '#f6eedc'; ctx.fillRect(x + 36, y - 20, 26, 22); ctx.fillRect(x + 32, y - 4, 4, 3);
-    ctx.fillStyle = '#2a1a2a'; ctx.fillRect(x + 36, y - 20, 26, 1); ctx.fillRect(x + 36, y + 1, 26, 1);
-    drawIngredient(ctx, this.wants, x + 49, y - 9, this.t * 60);
+    // (bigger than the real ingredients — drawn ×2 — so it is easy to recognise; flips left near the right edge)
+    const side = x + 84 > 640 ? -1 : 1, bx = side > 0 ? x + 36 : x - 76, by = Math.max(3, y - 32);
+    ctx.fillStyle = '#2a1a2a'; ctx.fillRect(bx - 1, by - 1, 42, 38);
+    ctx.fillStyle = '#f6eedc'; ctx.fillRect(bx, by, 40, 36);
+    ctx.fillRect(side > 0 ? x + 31 : x - 36, y - 2, 5, 4); ctx.fillRect(side > 0 ? x + 28 : x - 33, y + 2, 3, 3);
+    ctx.save(); ctx.translate(bx + 20, by + 18); ctx.scale(2, 2);
+    drawIngredient(ctx, this.wants, 0, 0, this.t * 60);
+    ctx.restore();
     ctx.restore();
   }
 }
